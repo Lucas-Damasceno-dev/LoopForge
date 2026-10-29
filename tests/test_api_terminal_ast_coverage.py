@@ -181,7 +181,7 @@ async def test_terminal_timeout_reaper():
             assert resp.status_code == 200
             data = resp.json()
             assert data["exit_code"] == 124
-            assert "timed out after 1s" in data["stderr"]
+            assert "timed out after 1 seconds" in data["stderr"]
         finally:
             if run_dir.exists():
                 import shutil
