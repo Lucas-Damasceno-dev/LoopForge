@@ -166,14 +166,16 @@ async def test_terminal_path_traversal_blocked():
 
 @pytest.mark.asyncio
 async def test_terminal_timeout_reaper():
-    import uuid
     async with _client() as client:
-        valid_id = str(uuid.uuid4())
-        run_dir = Path(f"/tmp/loopforge/run_{valid_id}")
+        resp = await client.post("/api/runs", json={"idea": "Test Timeout", "stack": "python", "mock_llm": True})
+        assert resp.status_code == 201
+        run_id = resp.json()["id"]
+
+        run_dir = Path(f"/tmp/loopforge/run_{run_id}")
         run_dir.mkdir(parents=True, exist_ok=True)
         try:
             resp = await client.post(
-                f"/api/v1/terminal/{valid_id}/exec",
+                f"/api/v1/terminal/{run_id}/exec",
                 json={"command": "sleep 5", "timeout_seconds": 1},
             )
             assert resp.status_code == 200

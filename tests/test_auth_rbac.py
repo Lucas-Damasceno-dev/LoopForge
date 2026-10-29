@@ -256,5 +256,5 @@ async def test_rbac_terminal_exec_exige_admin(tmp_path):
         resp_viewer = await ac.post(f"/api/v1/terminal/{fake_run_id}/exec", json=body, headers={"X-API-Key": VIEWER_KEY})
         assert resp_viewer.status_code == 403
         # Admin passa pelo gate de RBAC (pode dar 404 se a run não existir no DB, mas não 403!)
-        resp_admin = await ac.post(f"/api/v1/terminal/{fake_run_id}/exec", json=body, headers={"X-API-Key": ADMIN_KEY})
+        resp_admin = await ac.post(f"/api/v1/terminal/{fake_run_id}/exec", json=body, headers={"X-API-Key": ENV_KEY})
         assert resp_admin.status_code != 403
