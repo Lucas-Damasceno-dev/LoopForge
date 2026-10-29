@@ -144,3 +144,43 @@ async def test_coverage_api():
             if run_dir.exists():
                 import shutil
                 shutil.rmtree(run_dir, ignore_errors=True)
+
+
+@pytest.mark.asyncio
+async def test_terminal_path_traversal_blocked():
+    async with _client() as client:
+        # Invalid run_id with path traversal or non-UUID syntax
+        resp = await client.post(
+            "/api/v1/terminal/../../etc/passwd/exec",
+            json={"command": "ls", "timeout_seconds": 2},
+        )
+        assert resp.status_code in (400, 404)
+
+        resp2 = await client.post(
+            "/api/v1/terminal/invalid-run-uuid/exec",
+            json={"command": "ls", "timeout_seconds": 2},
+        )
+        assert resp2.status_code == 400
+        assert "Invalid run_id format" in resp2.json()["detail"]
+
+
+@pytest.mark.asyncio
+async def test_terminal_timeout_reaper():
+    import uuid
+    async with _client() as client:
+        valid_id = str(uuid.uuid4())
+        run_dir = Path(f"/tmp/loopforge/run_{valid_id}")
+        run_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            resp = await client.post(
+                f"/api/v1/terminal/{valid_id}/exec",
+                json={"command": "sleep 5", "timeout_seconds": 1},
+            )
+            assert resp.status_code == 200
+            data = resp.json()
+            assert data["exit_code"] == 124
+            assert "timed out after 1s" in data["stderr"]
+        finally:
+            if run_dir.exists():
+                import shutil
+                shutil.rmtree(run_dir, ignore_errors=True)

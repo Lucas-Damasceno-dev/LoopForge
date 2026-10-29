@@ -127,3 +127,27 @@ async def test_queue_post_run_smoke():
         assert data["max_concurrent"] >= 1
         all_ids = [q["id"] for q in data["queued"]] + data["active"]
         assert run_id in all_ids
+
+
+@pytest.mark.asyncio
+async def test_redis_queue_atomic_enqueue_script():
+    """Valida que RedisQueue.enqueue executa o script atômico Lua com as chaves corretas."""
+    from unittest.mock import AsyncMock, MagicMock
+    from lf.api.queue import RedisQueue, _ACTIVE, _ENQUEUE_SCRIPT, _PARAMS, _PENDING
+
+    mock_redis = MagicMock()
+    mock_script_caller = AsyncMock(return_value=1)
+    mock_redis.register_script.return_value = mock_script_caller
+
+    rq = RedisQueue(redis=mock_redis, max_concurrent=2)
+    test_run_id = "test-uuid-1234"
+    test_params = {"mock_llm": True, "idea": "Atomic enqueue"}
+
+    await rq.enqueue(test_run_id, test_params)
+
+    mock_redis.register_script.assert_called_once_with(_ENQUEUE_SCRIPT)
+    mock_script_caller.assert_awaited_once_with(
+        keys=[_PENDING, _ACTIVE, _PARAMS.format(run_id=test_run_id)],
+        args=[test_run_id, '{"mock_llm": true, "idea": "Atomic enqueue"}', 86400],
+    )
+

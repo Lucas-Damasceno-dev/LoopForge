@@ -46,6 +46,28 @@ end
 return promoted
 """
 
+_ENQUEUE_SCRIPT = """
+local pending = KEYS[1]
+local active = KEYS[2]
+local params_key = KEYS[3]
+local run_id = ARGV[1]
+local params_json = ARGV[2]
+local ttl = tonumber(ARGV[3])
+
+-- Idempotente atômico: já ativa (ZSCORE) ou já na fila (LPOS) → no-op
+if redis.call('ZSCORE', active, run_id) ~= false then
+  return 0
+end
+if redis.call('LPOS', pending, run_id) ~= false then
+  return 0
+end
+
+redis.call('HSET', params_key, 'data', params_json)
+redis.call('EXPIRE', params_key, ttl)
+redis.call('RPUSH', pending, run_id)
+return 1
+"""
+
 
 def _decode(value: str | bytes) -> str:
     return value.decode() if isinstance(value, bytes) else value
@@ -147,18 +169,13 @@ class RedisQueue:
         self.lease_seconds = lease_seconds
 
     async def enqueue(self, run_id: str, params: dict) -> None:
-        # Idempotente: já ativa (ZSCORE) ou já na fila (LPOS) → no-op.
-        if await self.redis.zscore(_ACTIVE, run_id) is not None:
-            return
-        if await self.redis.lpos(_PENDING, run_id) is not None:
-            return
-        # Params serializados em JSON: o dict de execução contém bools/None
-        # (mock_llm, interactive, model...) que o redis-py não serializa.
-        pipe = self.redis.pipeline()
-        pipe.hset(_PARAMS.format(run_id=run_id), mapping={"data": json.dumps(params)})
-        pipe.expire(_PARAMS.format(run_id=run_id), 86400)  # TTL 24h
-        pipe.rpush(_PENDING, run_id)
-        await pipe.execute()
+        params_key = _PARAMS.format(run_id=run_id)
+        params_json = json.dumps(params)
+        script = self.redis.register_script(_ENQUEUE_SCRIPT)
+        await script(
+            keys=[_PENDING, _ACTIVE, params_key],
+            args=[run_id, params_json, 86400],
+        )
 
     async def _params_for(self, run_id: str) -> dict | None:
         raw = await self.redis.hgetall(_PARAMS.format(run_id=run_id))

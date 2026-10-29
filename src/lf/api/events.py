@@ -30,6 +30,9 @@ logger = logging.getLogger(__name__)
 # própria mensagem (o broadcast local do publish já entregou aos seus WS).
 WORKER_ID = uuid.uuid4().hex
 
+# Retenção forte de background tasks para evitar coleta prematura pelo GC do Python
+_background_tasks: set[asyncio.Task] = set()
+
 
 def _generate_uuid() -> str:
     return str(uuid.uuid4())
@@ -185,8 +188,12 @@ class EventBus:
             loop = asyncio.get_running_loop()
             run_id = envelope.get("run_id")
             if run_id:
-                loop.create_task(ws_manager.send_to_run(run_id, envelope))
-            loop.create_task(ws_manager.broadcast(envelope))
+                t1 = loop.create_task(ws_manager.send_to_run(run_id, envelope))
+                _background_tasks.add(t1)
+                t1.add_done_callback(_background_tasks.discard)
+            t2 = loop.create_task(ws_manager.broadcast(envelope))
+            _background_tasks.add(t2)
+            t2.add_done_callback(_background_tasks.discard)
         except RuntimeError:
             pass
 

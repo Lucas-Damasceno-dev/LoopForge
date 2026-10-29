@@ -8,6 +8,7 @@ paths call-time e PRAGMA busy_timeout herdado de costs.py/trajectories.py.
 import io
 import logging
 import os
+import re
 import sqlite3
 import zipfile
 from pathlib import Path
@@ -188,9 +189,12 @@ async def get_run_artifacts(
 
 
 _SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".ruff_cache", ".genome", ".registry", ".retro"}
+_UUID_REGEX = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
 
 def _find_run_dir(run_id: str) -> Path | None:
+    if not _UUID_REGEX.match(run_id):
+        return None
     candidates = [
         Path(f".slim/worktrees/run_{run_id}"),
         Path(f".slim/worktrees/{run_id}"),
@@ -211,12 +215,16 @@ def _find_run_dir(run_id: str) -> Path | None:
 
 def _collect_run_files(run_dir: Path) -> list[RunFileItem]:
     items: list[RunFileItem] = []
-    for root, dirs, files in os.walk(run_dir):
-        dirs[:] = [d for d in dirs if d not in _SKIP_DIRS]
+    resolved_run_dir = run_dir.resolve()
+    for root, dirs, files in os.walk(run_dir, followlinks=False):
+        dirs[:] = [d for d in dirs if d not in _SKIP_DIRS and (Path(root) / d).resolve().is_relative_to(resolved_run_dir)]
         for f in files:
             full = Path(root) / f
-            rel = full.relative_to(run_dir).as_posix()
             try:
+                resolved_full = full.resolve()
+                if not resolved_full.is_relative_to(resolved_run_dir):
+                    # Ignora symlinks que escapem da raiz da run (SECU-01)
+                    continue
                 stat = full.stat()
                 size = stat.st_size
                 content = None
@@ -228,6 +236,7 @@ def _collect_run_files(run_dir: Path) -> list[RunFileItem]:
                         is_binary = True
                 else:
                     is_binary = True
+                rel = full.relative_to(run_dir).as_posix()
                 items.append(RunFileItem(path=rel, size=size, content=content, is_binary=is_binary))
             except Exception:
                 pass
@@ -267,13 +276,19 @@ async def export_run_zip(
         raise HTTPException(status_code=404, detail="Run files not found")
 
     buf = io.BytesIO()
+    resolved_run_dir = run_dir.resolve()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        for root, dirs, files in os.walk(run_dir):
-            dirs[:] = [d for d in dirs if d not in _SKIP_DIRS]
+        for root, dirs, files in os.walk(run_dir, followlinks=False):
+            dirs[:] = [d for d in dirs if d not in _SKIP_DIRS and (Path(root) / d).resolve().is_relative_to(resolved_run_dir)]
             for f in files:
                 full = Path(root) / f
-                rel = full.relative_to(run_dir).as_posix()
-                zf.write(full, arcname=rel)
+                try:
+                    if not full.resolve().is_relative_to(resolved_run_dir):
+                        continue
+                    rel = full.relative_to(run_dir).as_posix()
+                    zf.write(full, arcname=rel)
+                except Exception:
+                    pass
 
     buf.seek(0)
     filename = f"loopforge-run-{run_id[:8]}.zip"

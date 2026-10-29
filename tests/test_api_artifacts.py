@@ -354,3 +354,46 @@ async def test_get_run_files_and_export_zip(tmp_path):
             import shutil
             shutil.rmtree(run_dir, ignore_errors=True)
 
+
+@pytest.mark.asyncio
+async def test_artifacts_symlink_traversal_guard(tmp_path):
+    """SECU-01: Symlinks apontando para fora do workspace são omitidos de /files e do export ZIP."""
+    app = create_app()
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        await _insert_run(RUN_ID)
+
+        run_dir = Path(f"/tmp/loopforge/run_{RUN_ID}")
+        run_dir.mkdir(parents=True, exist_ok=True)
+
+        outside_secret = tmp_path / "outside_sensitive.txt"
+        outside_secret.write_text("SENSITIVE_DATA_OUTSIDE_RUN", encoding="utf-8")
+
+        symlink_target = run_dir / "leaked_secret.txt"
+        if symlink_target.is_symlink() or symlink_target.exists():
+            symlink_target.unlink()
+        symlink_target.symlink_to(outside_secret)
+
+        legit_file = run_dir / "legit.txt"
+        legit_file.write_text("LEGIT_DATA", encoding="utf-8")
+
+        try:
+            # Em /files, apenas o legit.txt deve aparecer; o symlink que escapa deve ser ignorado
+            r_files = await ac.get(f"/api/v1/runs/{RUN_ID}/files")
+            assert r_files.status_code == 200
+            file_paths = [f["path"] for f in r_files.json()["files"]]
+            assert "legit.txt" in file_paths
+            assert "leaked_secret.txt" not in file_paths
+
+            # No ZIP exportado, o symlink não deve ser incluído
+            r_export = await ac.get(f"/api/v1/runs/{RUN_ID}/export")
+            assert r_export.status_code == 200
+            import zipfile
+            import io
+            with zipfile.ZipFile(io.BytesIO(r_export.content), "r") as zf:
+                names = zf.namelist()
+                assert "legit.txt" in names
+                assert "leaked_secret.txt" not in names
+        finally:
+            import shutil
+            shutil.rmtree(run_dir, ignore_errors=True)
+

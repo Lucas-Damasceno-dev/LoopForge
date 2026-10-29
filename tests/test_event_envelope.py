@@ -112,3 +112,26 @@ def test_publish_sem_loop_ativo_fallback():
     event_bus._broadcast(
         {"seq": 1, "event": "x", "run_id": "run-x", "timestamp": "t", "payload": {}}
     )
+
+
+@pytest.mark.asyncio
+async def test_broadcast_retains_background_tasks():
+    """Valida que tasks criadas em _broadcast são retidas contra coleta de lixo pelo GC."""
+    import asyncio
+    from lf.api.events import _background_tasks
+
+    envelope = {
+        "seq": 1,
+        "event": "node_execution",
+        "run_id": "test-gc-run",
+        "timestamp": "2026-10-29T12:00:00Z",
+        "payload": {},
+    }
+    event_bus._broadcast(envelope)
+    # Tasks devem estar presentes no set de tarefas retidas
+    assert len(_background_tasks) >= 1
+    # Aguarda o loop drenar as microtasks/tasks
+    await asyncio.sleep(0.05)
+    # Ao finalizar, a callback discard deve limpar as tarefas finalizadas
+    assert len(_background_tasks) == 0
+

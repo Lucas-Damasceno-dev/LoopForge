@@ -226,6 +226,8 @@ def test_matriz_roles():
     assert _required_role("PUT", "/api/v1/pipelines/abc") == "admin"
     assert _required_role("DELETE", "/api/v1/pipelines/abc") == "admin"
     assert _required_role("GET", "/api/v1/pipelines") == "viewer"
+    # AUTH-01: Terminal exec é estritamente restrito a admin
+    assert _required_role("POST", "/api/v1/terminal/abc/exec") == "admin"
 
 
 @pytest.mark.asyncio
@@ -237,3 +239,22 @@ async def test_runner_403_pipelines_admin_201(tmp_path):
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         assert (await ac.post("/api/v1/pipelines", json=body, headers={"X-API-Key": RUNNER_KEY})).status_code == 403
         assert (await ac.post("/api/v1/pipelines", json=body, headers={"X-API-Key": ENV_KEY})).status_code == 201
+
+
+@pytest.mark.asyncio
+async def test_rbac_terminal_exec_exige_admin(tmp_path):
+    """AUTH-01: POST /api/v1/terminal/{run_id}/exec bloqueia runner/viewer (403) e permite admin."""
+    _write_ade(tmp_path, _ade_keys())
+    app = create_app()
+    body = {"command": "echo test", "timeout_seconds": 5}
+    fake_run_id = "00000000-0000-4000-8000-000000000001"
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+        # Runner bloqueado com 403
+        resp_runner = await ac.post(f"/api/v1/terminal/{fake_run_id}/exec", json=body, headers={"X-API-Key": RUNNER_KEY})
+        assert resp_runner.status_code == 403
+        # Viewer bloqueado com 403
+        resp_viewer = await ac.post(f"/api/v1/terminal/{fake_run_id}/exec", json=body, headers={"X-API-Key": VIEWER_KEY})
+        assert resp_viewer.status_code == 403
+        # Admin passa pelo gate de RBAC (pode dar 404 se a run não existir no DB, mas não 403!)
+        resp_admin = await ac.post(f"/api/v1/terminal/{fake_run_id}/exec", json=body, headers={"X-API-Key": ADMIN_KEY})
+        assert resp_admin.status_code != 403

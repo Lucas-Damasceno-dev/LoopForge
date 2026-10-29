@@ -101,6 +101,9 @@ volumes:
   postgres_data:
 """ if uses_db else ""
 
+    depends_on_block = "depends_on:\n      - db" if uses_db else ""
+    db_env_block = "- DATABASE_URL=postgresql://postgres:postgres@db:5432/app_db" if uses_db else ""
+
     docker_compose = f"""version: "3.8"
 
 services:
@@ -113,8 +116,8 @@ services:
       - "8000:8000"
     environment:
       - PYTHONUNBUFFERED=1
-      {"- DATABASE_URL=postgresql://postgres:postgres@db:5432/app_db" if uses_db else ""}
-    {"depends_on:\\n      - db" if uses_db else ""}
+      {db_env_block}
+    {depends_on_block}
     volumes:
       - .:/app
 {db_service}{volume_def}"""

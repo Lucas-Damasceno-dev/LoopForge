@@ -2,7 +2,10 @@
 
 import asyncio
 import logging
+import os
+import re
 import shlex
+import signal
 import time
 from pathlib import Path
 
@@ -17,6 +20,14 @@ logger = logging.getLogger(__name__)
 
 terminal_router = APIRouter(prefix="/api/v1/terminal", tags=["Terminal"])
 
+_UUID_REGEX = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+
+
+def _validate_run_id(run_id: str) -> None:
+    if not _UUID_REGEX.match(run_id):
+        raise HTTPException(status_code=400, detail="Invalid run_id format. Must be a valid UUIDv4.")
+
+
 _FORBIDDEN_COMMANDS = {
     "rm -rf /",
     "rm -rf /*",
@@ -28,6 +39,8 @@ _FORBIDDEN_COMMANDS = {
 
 
 def _find_run_dir(run_id: str) -> Path | None:
+    if not _UUID_REGEX.match(run_id):
+        return None
     candidates = [
         Path(f".slim/worktrees/run_{run_id}"),
         Path(f".slim/worktrees/{run_id}"),
@@ -52,6 +65,7 @@ async def get_terminal_info(
     session: AsyncSession = Depends(get_session),
 ) -> TerminalInfoResponse:
     """Retorna informações do workspace para o terminal da run."""
+    _validate_run_id(run_id)
     run = await session.get(PipelineRun, run_id)
     if not run:
         raise HTTPException(status_code=404, detail="Run not found")
@@ -71,6 +85,7 @@ async def exec_workspace_command(
     session: AsyncSession = Depends(get_session),
 ) -> ExecCommandResponse:
     """Executa um comando não-interativo no diretório de trabalho da run."""
+    _validate_run_id(run_id)
     run = await session.get(PipelineRun, run_id)
     if not run:
         raise HTTPException(status_code=404, detail="Run not found")
@@ -94,6 +109,7 @@ async def exec_workspace_command(
             cwd=str(run_dir),
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
+            start_new_session=True,
         )
         try:
             stdout_bytes, stderr_bytes = await asyncio.wait_for(
@@ -105,8 +121,16 @@ async def exec_workspace_command(
             exit_code = proc.returncode if proc.returncode is not None else -1
         except asyncio.TimeoutError:
             try:
-                proc.kill()
-            except ProcessLookupError:
+                pgid = os.getpgid(proc.pid)
+                os.killpg(pgid, signal.SIGKILL)
+            except (ProcessLookupError, OSError):
+                try:
+                    proc.kill()
+                except ProcessLookupError:
+                    pass
+            try:
+                await proc.wait()
+            except Exception:
                 pass
             stdout = ""
             stderr = f"Command timed out after {payload.timeout_seconds} seconds."

@@ -71,6 +71,8 @@ def _required_role(method: str, path: str) -> str:
     # ADMIN
     if m == "DELETE" and (p.startswith("/api/runs") or p.startswith("/api/v1/runs") or p.startswith("/api/v1/memory")):
         return "admin"
+    if p.startswith("/api/v1/terminal") and (m in ("POST", "PUT", "DELETE") or p.endswith("/exec")):
+        return "admin"
     if p.startswith("/api/v1/config"):
         return "admin"
     if p.startswith("/api/v1/mcp"):
