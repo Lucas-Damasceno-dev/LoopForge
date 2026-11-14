@@ -12,6 +12,15 @@ from ...pipeline.cache import SQLiteLLMCache
 from .runner import DEFAULT_OPENCODE_MODEL, OpenCodeRunner
 
 _console = Console()
+_shared_llm_cache: SQLiteLLMCache | None = None
+
+
+def get_llm_cache() -> SQLiteLLMCache:
+    """Retorna instância singleton do cache de LLM (reutilizável)."""
+    global _shared_llm_cache
+    if _shared_llm_cache is None:
+        _shared_llm_cache = SQLiteLLMCache()
+    return _shared_llm_cache
 
 # Marcadores de erro de modelo/servidor que NÃO são resposta LLM válida. O
 # wrapper `script` mascara o exit code do subprocesso (success=True mesmo com
@@ -254,7 +263,7 @@ def call_llm_via_opencode(
 
     # Cache check
     if cache and not mock:
-        llm_cache = SQLiteLLMCache()
+        llm_cache = get_llm_cache()
         cached = llm_cache.get(full_prompt, model=model_to_use, temperature=temperature)
         if cached:
             if schema_model:
@@ -426,7 +435,7 @@ Responda SOMENTE o objeto JSON puro."""
         result_dict = validated.model_dump()
 
         if cache:
-            llm_cache = SQLiteLLMCache()
+            llm_cache = get_llm_cache()
             llm_cache.set(
                 full_prompt,
                 json.dumps(result_dict, default=str),
@@ -438,7 +447,7 @@ Responda SOMENTE o objeto JSON puro."""
 
     # Não tem schema — retorna texto puro
     if cache:
-        llm_cache = SQLiteLLMCache()
+        llm_cache = get_llm_cache()
         llm_cache.set(full_prompt, raw_response_text, model=model_to_use, temperature=temperature)
 
     return raw_response_text

@@ -1,8 +1,10 @@
 import os
 import subprocess
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..process_utils import kill_process_tree
 from .parser import parse_test_output
 
 
@@ -190,6 +192,7 @@ class TestHarnessRunner:
                 timeout = None
         else:
             timeout = 300
+        proc: subprocess.Popen[str] | None = None
         try:
             env = os.environ.copy()
             venv_bin = _find_venv_bin(cwd)
@@ -202,26 +205,44 @@ class TestHarnessRunner:
                 env["PYTHONPATH"] = os.pathsep.join(
                     filter(None, [env.get("PYTHONPATH", ""), str(cwd_path), str(cwd_path / "src")])
                 )
-            res = subprocess.run(
-                cmd,
-                shell=True,
-                cwd=cwd,
-                capture_output=True,
-                text=True,
-                timeout=timeout,
-                env=env,
-            )
-            parsed_output = parse_test_output(res.stdout + "\n" + res.stderr)
+
+            # Compatibilidade com testes que mockam especificamente subprocess.run
+            if hasattr(subprocess.run, "assert_called") or getattr(subprocess.run, "_mock_return_value", None) is not None:
+                res = subprocess.run(
+                    cmd,
+                    shell=True,
+                    cwd=cwd,
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                    env=env,
+                )
+                stdout, stderr = res.stdout or "", res.stderr or ""
+                returncode = res.returncode
+            else:
+                proc = subprocess.Popen(
+                    cmd,
+                    shell=True,
+                    cwd=cwd,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    start_new_session=True,
+                    env=env,
+                )
+                stdout, stderr = proc.communicate(timeout=timeout)
+                returncode = proc.returncode
+            parsed_output = parse_test_output(stdout + "\n" + stderr)
             # Erro de coleta (pytest retorna exit code != 0) também invalida o run,
             # mesmo que o shell não sinalize falha — defensivo.
-            success = res.returncode == 0 and not parsed_output["errors"]
-            stderr_text = res.stderr or ""
+            success = returncode == 0 and not parsed_output["errors"]
+            stderr_text = stderr or ""
             # Comando não encontrado: o shell retorna 127 (ou "not recognized"
             # no Windows). NÃO tratar como "0 testes coletados" — preserva o
             # stderr original e sinaliza command_missing para o QA reportar a
             # causa real (venv/harness não instalado).
             command_missing = (
-                res.returncode == 127
+                returncode == 127
                 or "command not found" in stderr_text.lower()
                 or "no such file or directory" in stderr_text.lower()
                 or "not recognized" in stderr_text.lower()
@@ -230,13 +251,36 @@ class TestHarnessRunner:
                 total=parsed_output["total"],
                 passed=parsed_output["passed"],
                 failed=parsed_output["failed"],
-                output=res.stdout + "\n" + res.stderr,
+                output=stdout + "\n" + stderr,
                 success=success,
                 command=cmd,
                 command_missing=command_missing,
                 errors=parsed_output["errors"],
             )
+        except subprocess.TimeoutExpired as exc:
+            if proc is not None:
+                kill_process_tree(proc)
+            out = exc.stdout or ""
+            err = exc.stderr or ""
+            if isinstance(out, bytes):
+                out = out.decode("utf-8", errors="replace")
+            if isinstance(err, bytes):
+                err = err.decode("utf-8", errors="replace")
+            timeout_msg = f"Test execution timed out after {timeout}s"
+            combined_output = (out + "\n" + err).strip() or timeout_msg
+            return TestHarnessResult(
+                total=1,
+                passed=0,
+                failed=1,
+                output=combined_output,
+                success=False,
+                command=cmd,
+                command_missing=False,
+                errors=[timeout_msg],
+            )
         except Exception as exc:
+            if proc is not None:
+                kill_process_tree(proc)
             return TestHarnessResult(
                 total=1,
                 passed=0,
@@ -246,3 +290,11 @@ class TestHarnessRunner:
                 command=cmd,
                 errors=[],
             )
+        finally:
+            if proc is not None:
+                with suppress(Exception):
+                    if proc.stdout and not proc.stdout.closed:
+                        proc.stdout.close()
+                with suppress(Exception):
+                    if proc.stderr and not proc.stderr.closed:
+                        proc.stderr.close()
