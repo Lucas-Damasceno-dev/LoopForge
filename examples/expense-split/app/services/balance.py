@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from app.core.exceptions import InconsistentBalanceError
 
+
 def calculate_balances(expenses) -> dict[str, Decimal]:
     """Calcula saldos líquidos a partir das despesas de um grupo."""
     balances: dict[str, Decimal] = defaultdict(Decimal)
@@ -23,8 +24,6 @@ def calculate_balances(expenses) -> dict[str, Decimal]:
 
     total = sum(balances.values(), Decimal("0.00"))
     if total != 0:
-        raise InconsistentBalanceError(
-            f"A soma dos saldos é {total}; deveria ser zero."
-        )
+        raise InconsistentBalanceError(f"A soma dos saldos é {total}; deveria ser zero.")
 
     return balances

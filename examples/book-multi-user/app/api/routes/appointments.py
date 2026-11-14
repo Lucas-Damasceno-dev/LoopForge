@@ -9,6 +9,7 @@ from app.schemas.appointment import AppointmentCreate, AppointmentRead, Appointm
 
 router = APIRouter()
 
+
 def get_professional_working_hours(db: Session, professional_user_id: int) -> tuple[str, str, str]:
     """
     Get working hours and days for a professional user.
@@ -18,6 +19,7 @@ def get_professional_working_hours(db: Session, professional_user_id: int) -> tu
     if professional:
         return professional.working_days, professional.start_hour, professional.end_hour
     return "0,1,2,3,4", "08:00", "18:00"
+
 
 def is_within_working_hours(start: datetime, end: datetime, working_days: str, start_hour: str, end_hour: str) -> bool:
     """
@@ -41,24 +43,30 @@ def is_within_working_hours(start: datetime, end: datetime, working_days: str, s
         return True
     return False
 
+
 def check_conflict(db: Session, professional_id: int, start: datetime, end: datetime) -> bool:
     """
     Check if there is an overlapping confirmed appointment for the professional.
     """
-    overlapping = db.query(Appointment).filter(
-        Appointment.professional_id == professional_id,
-        Appointment.status == "confirmed",
-        Appointment.start_time < end,
-        Appointment.end_time > start
-    ).first()
+    overlapping = (
+        db.query(Appointment)
+        .filter(
+            Appointment.professional_id == professional_id,
+            Appointment.status == "confirmed",
+            Appointment.start_time < end,
+            Appointment.end_time > start,
+        )
+        .first()
+    )
     return overlapping is not None
+
 
 @router.get("/", response_model=list[AppointmentRead])
 def list_appointments(
     as_professional: bool = False,
     as_client: bool = False,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """
     List appointments. Behavior:
@@ -86,11 +94,10 @@ def list_appointments(
 
     return query.order_by(Appointment.start_time).all()
 
+
 @router.post("/", response_model=AppointmentRead, status_code=status.HTTP_201_CREATED)
 def create_appointment(
-    appointment_data: AppointmentCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    appointment_data: AppointmentCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     """
     Create an appointment with business rules validation.
@@ -130,7 +137,7 @@ def create_appointment(
         service_id=appointment_data.service_id,
         start_time=start,
         end_time=end,
-        status="confirmed"
+        status="confirmed",
     )
     db.add(appointment)
     db.flush()  # get ID
@@ -138,20 +145,20 @@ def create_appointment(
     # Create notifications for client and professional
     for user_id in [current_user.id, appointment_data.professional_id]:
         notif = Notification(
-            user_id=user_id,
-            message=f"Novo agendamento: {service.name} em {start.strftime('%d/%m/%Y %H:%M')}"
+            user_id=user_id, message=f"Novo agendamento: {service.name} em {start.strftime('%d/%m/%Y %H:%M')}"
         )
         db.add(notif)
     db.commit()
     db.refresh(appointment)
     return appointment
 
+
 @router.post("/{appointment_id}/cancel", response_model=AppointmentRead)
 def cancel_appointment(
     appointment_id: int,
     cancel_data: AppointmentCancel,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """
     Cancel an appointment. Client or admin can cancel.
@@ -179,7 +186,7 @@ def cancel_appointment(
     for user_id in [appointment.client_id, appointment.professional_id]:
         notif = Notification(
             user_id=user_id,
-            message=f"Agendamento cancelado: {appointment.service.name} em {appointment.start_time.strftime('%d/%m/%Y %H:%M')}"
+            message=f"Agendamento cancelado: {appointment.service.name} em {appointment.start_time.strftime('%d/%m/%Y %H:%M')}",
         )
         db.add(notif)
     db.commit()

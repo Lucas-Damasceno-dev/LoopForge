@@ -65,6 +65,7 @@ async def test_terminal_api():
         finally:
             if run_dir.exists():
                 import shutil
+
                 shutil.rmtree(run_dir, ignore_errors=True)
 
 
@@ -114,6 +115,7 @@ async def fetch_remote_data():
         finally:
             if run_dir.exists():
                 import shutil
+
                 shutil.rmtree(run_dir, ignore_errors=True)
 
 
@@ -143,6 +145,7 @@ async def test_coverage_api():
         finally:
             if run_dir.exists():
                 import shutil
+
                 shutil.rmtree(run_dir, ignore_errors=True)
 
 
@@ -185,4 +188,5 @@ async def test_terminal_timeout_reaper():
         finally:
             if run_dir.exists():
                 import shutil
+
                 shutil.rmtree(run_dir, ignore_errors=True)

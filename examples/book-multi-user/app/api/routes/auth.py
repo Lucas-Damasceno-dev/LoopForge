@@ -9,6 +9,7 @@ from app.schemas.auth import Token, LoginRequest
 
 router = APIRouter()
 
+
 @router.post("/login", response_model=Token)
 def login(login_data: LoginRequest, db: Session = Depends(get_db)):
     """
@@ -23,6 +24,7 @@ def login(login_data: LoginRequest, db: Session = Depends(get_db)):
         )
     access_token = create_access_token(subject=user.id)
     return {"access_token": access_token, "token_type": "bearer"}
+
 
 @router.post("/logout")
 def logout():

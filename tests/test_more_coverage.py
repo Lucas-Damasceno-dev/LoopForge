@@ -58,9 +58,7 @@ def test_llm_factory_openrouter(tmp_path):
     with patch("httpx.post") as mock_post:
         mock_response = MagicMock()
         mock_response.status_code = 200
-        mock_response.json.return_value = {
-            "choices": [{"message": {"content": "OpenRouter response text"}}]
-        }
+        mock_response.json.return_value = {"choices": [{"message": {"content": "OpenRouter response text"}}]}
         mock_post.return_value = mock_response
 
         res_text, res_usage = call_openrouter_api(

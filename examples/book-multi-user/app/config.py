@@ -1,4 +1,5 @@
 """Configurações centralizadas da aplicação via pydantic-settings."""
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 

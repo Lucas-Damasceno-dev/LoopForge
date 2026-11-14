@@ -2,6 +2,7 @@
 Comando CLI 'lf pr': Inicializa repositório Git no diretório de saída, realiza commit
 e cria Pull Request no GitHub com as alterações geradas pelo LoopForge.
 """
+
 from __future__ import annotations
 
 import os
@@ -37,7 +38,15 @@ def create_git_pr(project_dir: str, idea: str = "LoopForge Feature", session_id:
             gh_check = subprocess.run(["gh", "--version"], capture_output=True)
             if gh_check.returncode == 0:
                 pr_res = subprocess.run(
-                    ["gh", "pr", "create", "--title", f"feat: {idea[:60]}", "--body", "Código gerado autonomamente pelo LoopForge v6."],
+                    [
+                        "gh",
+                        "pr",
+                        "create",
+                        "--title",
+                        f"feat: {idea[:60]}",
+                        "--body",
+                        "Código gerado autonomamente pelo LoopForge v6.",
+                    ],
                     cwd=project_dir,
                     capture_output=True,
                     text=True,

@@ -1,4 +1,5 @@
 """Testes do OllamaProvider: auto-descoberta de modelos (/api/tags) e stream de tokens."""
+
 import pytest
 from httpx import MockTransport, Response
 

@@ -1,4 +1,5 @@
 """Testes unitários para as novas flags --mvp e --advanced (complexity_level)."""
+
 from lf.config.schema import TaskSchema
 from lf.pipeline.state import GraphState
 
@@ -18,6 +19,7 @@ def test_task_schema_custom_complexity():
 
 def test_cpo_prompt_complexity_injection():
     from lf.pipeline.nodes.cpo import cpo
+
     state: GraphState = {
         "idea": "Build a test app",
         "output_dir": "/tmp",

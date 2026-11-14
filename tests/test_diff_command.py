@@ -84,7 +84,9 @@ def test_proposed_dir_equal_files_shows_green(monkeypatch, tmp_path):
     (target / "same.py").write_text("print('igual')\n")
     monkeypatch.setattr(diff_module, "Path", lambda p: proposed if str(p).startswith("/tmp/loopforge/") else Path(p))
     _run_diff(project_id=project_id, target_dir=str(target), interactive=False)
-    assert "Nenhuma diferença encontrada entre os arquivos propostos e o workspace." in diff_module.console.export_text()
+    assert (
+        "Nenhuma diferença encontrada entre os arquivos propostos e o workspace." in diff_module.console.export_text()
+    )
 
 
 def test_proposed_dir_diff_and_new_file_non_interactive(monkeypatch, tmp_path):

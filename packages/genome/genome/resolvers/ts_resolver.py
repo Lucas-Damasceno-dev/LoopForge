@@ -17,9 +17,7 @@ class TypeScriptSymbolResolver(BaseSymbolResolver):
             with open(tsconfig_path, "r", encoding="utf-8") as f:
                 content = f.read()
                 # Remover comentários simples em JSON5/tsconfig
-                content_clean = "\n".join(
-                    line for line in content.splitlines() if not line.strip().startswith("//")
-                )
+                content_clean = "\n".join(line for line in content.splitlines() if not line.strip().startswith("//"))
                 data = json.loads(content_clean)
                 paths = data.get("compilerOptions", {}).get("paths", {})
                 aliases: Dict[str, str] = {}
@@ -32,9 +30,7 @@ class TypeScriptSymbolResolver(BaseSymbolResolver):
         except Exception:
             return {}
 
-    def resolve_dependencies(
-        self, module: ModuleInfo, repo_root: str, known_files: Set[str]
-    ) -> List[str]:
+    def resolve_dependencies(self, module: ModuleInfo, repo_root: str, known_files: Set[str]) -> List[str]:
         if module.language != "typescript":
             return []
 

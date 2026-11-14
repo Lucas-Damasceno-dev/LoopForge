@@ -1,4 +1,5 @@
 """Nó DevOps: análise de deployabilidade, geração de Dockerfile e CI workflow."""
+
 from __future__ import annotations
 
 import json
@@ -191,7 +192,6 @@ def devops(state: GraphState) -> dict:
     if not entrypoint_exists:
         score -= 15.0
         recommendations.append("Definir um ponto de entrada principal para a aplicação (ex: main.py ou app.py).")
-
 
     qa_report = state.get("test_report", {})
     if qa_report.get("summary", {}).get("tests_failed", 0) > 0:

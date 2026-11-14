@@ -29,7 +29,9 @@ def _client():
 async def test_get_and_save_docker_config():
     async with _client() as client:
         # Cria uma run Python
-        resp = await client.post("/api/runs", json={"idea": "API with FastAPI and Postgres", "stack": "python", "mock_llm": True})
+        resp = await client.post(
+            "/api/runs", json={"idea": "API with FastAPI and Postgres", "stack": "python", "mock_llm": True}
+        )
         assert resp.status_code == 201
         run_id = resp.json()["id"]
 
@@ -71,4 +73,5 @@ async def test_get_and_save_docker_config():
         finally:
             if run_dir.exists():
                 import shutil
+
                 shutil.rmtree(run_dir, ignore_errors=True)

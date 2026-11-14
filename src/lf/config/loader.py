@@ -38,9 +38,11 @@ def load_ade_config(config_path: str | Path = ".loopforge/ade.yaml") -> AdeConfi
         return AdeConfig()
     if path.suffix in (".yaml", ".yml"):
         import yaml
+
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     else:
         import json
+
         data = json.loads(path.read_text(encoding="utf-8"))
     return AdeConfig(**data)
 
@@ -62,8 +64,10 @@ def save_ade_config(config: AdeConfig, config_path: str | Path = ".loopforge/ade
     data = config.model_dump(mode="json")
     if path.suffix in (".yaml", ".yml"):
         import yaml
+
         path.write_text(yaml.dump(data, sort_keys=False), encoding="utf-8")
     else:
         import json
+
         path.write_text(json.dumps(data, indent=2), encoding="utf-8")
     return path

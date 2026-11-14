@@ -7,9 +7,7 @@ from genome.store.models import ModuleInfo
 
 
 class PythonSymbolResolver(BaseSymbolResolver):
-    def resolve_dependencies(
-        self, module: ModuleInfo, repo_root: str, known_files: Set[str]
-    ) -> List[str]:
+    def resolve_dependencies(self, module: ModuleInfo, repo_root: str, known_files: Set[str]) -> List[str]:
         if module.language != "python":
             return []
 

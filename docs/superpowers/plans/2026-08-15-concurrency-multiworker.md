@@ -202,6 +202,7 @@ async def test_remove_pending_cancela_fila(rq):
 @pytest.mark.asyncio
 async def test_factory_memory_vs_redis():
     from lf.api.queue import MemoryQueue
+
     assert isinstance(create_queue("memory", "redis://x", 2), MemoryQueue)
     assert isinstance(create_queue("redis", "redis://x", 2), RedisQueue)
 ```
@@ -362,7 +363,15 @@ class RedisQueue:
         out: list[tuple[str, dict]] = []
         for rid in rids:
             params = await self.redis.hgetall(_PARAMS.format(run_id=rid))
-            out.append((rid, {k.decode() if isinstance(k, bytes) else k: v.decode() if isinstance(v, bytes) else v for k, v in params.items()}))
+            out.append(
+                (
+                    rid,
+                    {
+                        k.decode() if isinstance(k, bytes) else k: v.decode() if isinstance(v, bytes) else v
+                        for k, v in params.items()
+                    },
+                )
+            )
         return out
 
     async def release(self, run_id: str) -> None:
@@ -385,7 +394,9 @@ class RedisQueue:
         raw = await self.redis.hgetall(_PARAMS.format(run_id=run_id))
         if not raw:
             return None
-        return {k.decode() if isinstance(k, bytes) else k: v.decode() if isinstance(v, bytes) else v for k, v in raw.items()}
+        return {
+            k.decode() if isinstance(k, bytes) else k: v.decode() if isinstance(v, bytes) else v for k, v in raw.items()
+        }
 
     async def close(self) -> None:
         await self.redis.aclose()
@@ -458,6 +469,7 @@ async def setup_redis_queue_env(tmp_path, monkeypatch):
 
     def _factory(backend: str, redis_url: str, max_concurrent: int):
         from lf.api.queue import RedisQueue
+
         return RedisQueue(redis=fake, max_concurrent=max_concurrent)
 
     monkeypatch.setattr(queue_mod, "create_queue", _factory)
@@ -519,8 +531,10 @@ Expected: FAIL (RunQueueState não usa redis)
 `_execute_pipeline_in_background` (:1145-1180) — trocar o corpo para o contrato async (idempotência já dentro de cada backend: MemoryQueue checa active/pending; RedisQueue checa ZSCORE/LPOS):
 
 ```python
-    q = app.state.run_queue
-    await q.enqueue(run_id, {
+q = app.state.run_queue
+await q.enqueue(
+    run_id,
+    {
         "idea": idea,
         "stack": stack,
         "mock_llm": mock_llm,
@@ -529,11 +543,12 @@ Expected: FAIL (RunQueueState não usa redis)
         "model": model,
         "pipeline_snapshot": pipeline_snapshot,
         "resume": resume,
-    })
-    await _promote_next(app)
-    # redis: acordar worker loop (outros workers também tentam promoção)
-    if getattr(app.state, "queue_notify", None):
-        await app.state.queue_notify.publish("lf:notify", run_id)
+    },
+)
+await _promote_next(app)
+# redis: acordar worker loop (outros workers também tentam promoção)
+if getattr(app.state, "queue_notify", None):
+    await app.state.queue_notify.publish("lf:notify", run_id)
 ```
 
 `_promote_next` (:1094-1143) — para redis, o worker loop chama `try_promote` e executa as runs promovidas localmente; para memory, manter o loop atual. Estrutura sugerida:
@@ -559,9 +574,18 @@ async def _promote_next(app: FastAPI) -> None:
         resume = params.get("resume", False)
         await _set_run_status(run_id, "running", thread_id=f"run-{run_id}", parent_run_id=run_id)
         task = asyncio.create_task(
-            _run_pipeline(app, run_id=run_id, idea=idea, stack=stack, mock_llm=mock_llm,
-                          routing_mode=routing_mode, interactive=interactive, model=model,
-                          pipeline_snapshot=pipeline_snapshot, resume=resume)
+            _run_pipeline(
+                app,
+                run_id=run_id,
+                idea=idea,
+                stack=stack,
+                mock_llm=mock_llm,
+                routing_mode=routing_mode,
+                interactive=interactive,
+                model=model,
+                pipeline_snapshot=pipeline_snapshot,
+                resume=resume,
+            )
         )
         app.state.run_tasks[run_id] = task
         task.add_done_callback(lambda t, rid=run_id: app.state.run_tasks.pop(rid, None))
@@ -670,6 +694,7 @@ async def test_publish_publica_redis_quando_configurado(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("LF_API_TEST", "1")
     from lf.api.database import close_db, init_db
+
     await init_db()
     try:
         fake = FakeAsyncRedis()
@@ -692,6 +717,7 @@ async def test_publish_sem_redis_nao_quebra(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("LF_API_TEST", "1")
     from lf.api.database import close_db, init_db
+
     await init_db()
     try:
         bus = EventBus()
@@ -746,12 +772,13 @@ Expected: FAIL (métodos inexistentes)
 `events.py` — EventBus ganha redis opcional (singleton `event_bus` :304 permanece; `configure_redis` chamado no create_app quando backend=redis):
 
 ```python
-    # no __init__:
-    self._redis = None  # Redis | None — publicador de lf:events
+# no __init__:
+self._redis = None  # Redis | None — publicador de lf:events
 
-    def configure_redis(self, redis: Redis) -> None:
-        """Ativa publicador redis (canal lf:events) — multi-worker WS."""
-        self._redis = redis
+
+def configure_redis(self, redis: Redis) -> None:
+    """Ativa publicador redis (canal lf:events) — multi-worker WS."""
+    self._redis = redis
 ```
 
 No `publish` (:182), após persistir o journal e antes/depois do `_broadcast` local:
@@ -828,11 +855,13 @@ Ajustar `__call__` (:64-87) para `await self._check_window(...)` (era sync) e o 
 `app.py` middleware (:242) — passar redis quando backend=redis:
 
 ```python
-    if settings.rate_limit_per_min > 0:
-        if settings.queue_backend == "redis":
-            app.add_middleware(RateLimitMiddleware, limit_per_min=settings.rate_limit_per_min, redis=app.state.run_queue.redis)
-        else:
-            app.add_middleware(RateLimitMiddleware, limit_per_min=settings.rate_limit_per_min)
+if settings.rate_limit_per_min > 0:
+    if settings.queue_backend == "redis":
+        app.add_middleware(
+            RateLimitMiddleware, limit_per_min=settings.rate_limit_per_min, redis=app.state.run_queue.redis
+        )
+    else:
+        app.add_middleware(RateLimitMiddleware, limit_per_min=settings.rate_limit_per_min)
 ```
 
 - [ ] **Step 4: Rodar p/ passar**
@@ -942,9 +971,7 @@ Expected: FAIL (sem --workers)
 def serve_cmd(host: str, port: int, reload: bool, no_ui: bool, workers: int):
     """Inicia o servidor de API REST, WebSockets e Web Dashboard do LoopForge v6."""
     if workers > 1 and os.environ.get("LF_QUEUE_BACKEND") != "redis":
-        raise click.ClickException(
-            "--workers > 1 exige LF_QUEUE_BACKEND=redis (fila/eventos/rate-limit globais)."
-        )
+        raise click.ClickException("--workers > 1 exige LF_QUEUE_BACKEND=redis (fila/eventos/rate-limit globais).")
     if reload and workers > 1:
         raise click.ClickException("--reload é incompatível com --workers > 1.")
     ...

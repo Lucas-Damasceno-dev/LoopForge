@@ -1,10 +1,12 @@
 """Serviços de dashboard do grupo."""
+
 from collections.abc import Mapping
 from decimal import Decimal
 from types import SimpleNamespace
 
 from app.services.balances import calculate_balances
 from app.utils import first_not_none, round_money, sum_money
+
 
 def _expense_amount(expense) -> Decimal:
     """Extrai o valor de uma despesa para o dashboard."""
@@ -26,6 +28,7 @@ def _expense_amount(expense) -> Decimal:
     if value is None:
         return Decimal("0.00")
     return round_money(value)
+
 
 def build_dashboard(group=None, expenses=None) -> dict:
     """Constrói o dashboard de um grupo.
@@ -53,6 +56,7 @@ def build_dashboard(group=None, expenses=None) -> dict:
         "balances": balances,
         "total_expenses": total_expenses,
     }
+
 
 class DashboardService:
     """Serviço de dashboards."""

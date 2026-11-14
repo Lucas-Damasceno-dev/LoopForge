@@ -1,4 +1,5 @@
 """Testes do HITL timeout gracioso: transição decision_expired + broadcast human_decision_expired."""
+
 import asyncio
 import sqlite3
 from pathlib import Path
@@ -42,9 +43,7 @@ async def test_hitl_expiry_broadcasts_decision_expired(tmp_path, monkeypatch):
                 "SELECT name FROM sqlite_master WHERE type='table' AND name='human_decisions'"
             ).fetchone()
             if has_table:
-                rows = conn.execute(
-                    "SELECT action FROM human_decisions WHERE run_id = ?", (run_id,)
-                ).fetchall()
+                rows = conn.execute("SELECT action FROM human_decisions WHERE run_id = ?", (run_id,)).fetchall()
         finally:
             conn.close()
     assert rows == [], f"human_decisions não deve conter decisões falsas no timeout: {rows}"

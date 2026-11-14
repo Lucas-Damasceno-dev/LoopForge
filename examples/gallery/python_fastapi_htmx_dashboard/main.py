@@ -1,6 +1,7 @@
 """
 Dashboard Financeiro FastAPI + HTMX gerado autonomamente pelo LoopForge.
 """
+
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 
@@ -11,6 +12,7 @@ mock_transactions = [
     {"id": 2, "description": "Faturamento Cliente A", "amount": 3500.00, "category": "Receita"},
     {"id": 3, "description": "Servidor Cloud", "amount": -220.50, "category": "Infra"},
 ]
+
 
 @app.get("/", response_class=HTMLResponse)
 async def get_dashboard(request: Request):
@@ -41,6 +43,7 @@ async def get_dashboard(request: Request):
     </html>
     """
     return HTMLResponse(content=html)
+
 
 @app.get("/api/health")
 async def health_check():

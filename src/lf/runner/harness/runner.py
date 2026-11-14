@@ -207,7 +207,10 @@ class TestHarnessRunner:
                 )
 
             # Compatibilidade com testes que mockam especificamente subprocess.run
-            if hasattr(subprocess.run, "assert_called") or getattr(subprocess.run, "_mock_return_value", None) is not None:
+            if (
+                hasattr(subprocess.run, "assert_called")
+                or getattr(subprocess.run, "_mock_return_value", None) is not None
+            ):
                 res = subprocess.run(
                     cmd,
                     shell=True,

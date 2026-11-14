@@ -4,6 +4,7 @@ from sqlalchemy.orm import relationship
 
 from app.db.base import Base
 
+
 class Appointment(Base):
     __tablename__ = "appointments"
 

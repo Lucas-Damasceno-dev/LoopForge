@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel
 
+
 class TransferRead(BaseModel):
     """Resposta de transferência sugerida."""
 

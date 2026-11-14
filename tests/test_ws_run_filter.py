@@ -8,6 +8,7 @@
 - Auth: com ``LF_API_REQUIRE_AUTH=true`` a conexão exige ``?token=`` correto
   (token inválido é rejeitado com 1008).
 """
+
 import contextlib
 import os
 import time

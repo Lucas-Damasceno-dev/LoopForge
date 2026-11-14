@@ -3,6 +3,7 @@
 Garante que diretrizes críticas de tratamento de erros, documentação,
 Clean Architecture e .env.example persistem nos prompts durante refatorações.
 """
+
 from unittest.mock import patch
 
 from lf.pipeline.nodes.developer import developer

@@ -82,9 +82,7 @@ class SQLiteLLMCache:
             cols = {row[1] for row in conn.execute("PRAGMA table_info(cache)")}
             if "created_at" not in cols:
                 conn.execute("ALTER TABLE cache ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
-            conn.execute(
-                "CREATE INDEX IF NOT EXISTS idx_cache_created_at ON cache(created_at)"
-            )
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_cache_created_at ON cache(created_at)")
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS cache_stats (

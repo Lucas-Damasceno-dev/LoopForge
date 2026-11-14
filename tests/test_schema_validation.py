@@ -4,7 +4,9 @@ from pydantic import ValidationError
 from lf.config.schema import LoopForgeConfig, TaskSchema
 
 
-@pytest.mark.parametrize("field,value", [("routing_mode", "invalid"), ("task_type", "invalid"), ("complexity_level", "invalid")])
+@pytest.mark.parametrize(
+    "field,value", [("routing_mode", "invalid"), ("task_type", "invalid"), ("complexity_level", "invalid")]
+)
 def test_task_schema_rejeita_literais_invalidos(field: str, value: str):
     payload = {"id": "task-1", "title": "Teste", field: value}
     with pytest.raises(ValidationError):

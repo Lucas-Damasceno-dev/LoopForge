@@ -6,6 +6,7 @@ falha; o checkpoint fica pendente). Este teste verifica o complemento M-10 no
 run como ``paused`` no DB — e o journal (M-06) registra ``run_updated`` com
 status ``paused``.
 """
+
 import asyncio
 from pathlib import Path
 
@@ -94,9 +95,7 @@ async def test_run_paused_status_via_api(tmp_path):
 
         # Journal (M-06): run_updated com status paused está persistido
         events = (await client.get(f"/api/v1/runs/{run_id}/events")).json()["events"]
-        updated_statuses = [
-            e["payload"].get("status") for e in events if e["event"] == "run_updated"
-        ]
+        updated_statuses = [e["payload"].get("status") for e in events if e["event"] == "run_updated"]
         assert "paused" in updated_statuses, f"run_updated paused ausente: {updated_statuses}"
         # A run não emitiu terminal completed/failed no journal
         assert "completed" not in updated_statuses and "failed" not in updated_statuses

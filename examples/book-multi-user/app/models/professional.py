@@ -3,6 +3,7 @@ from sqlalchemy.orm import relationship
 
 from app.db.base import Base
 
+
 class Professional(Base):
     __tablename__ = "professionals"
 

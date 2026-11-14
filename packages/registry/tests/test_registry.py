@@ -45,7 +45,9 @@ def test_interface_scanner_and_consumers():
         os.makedirs(tests_dir, exist_ok=True)
         cons_path = os.path.join(tests_dir, "test_billing.py")
         with open(cons_path, "w") as f:
-            f.write("from src.billing import calculate_total\ndef test_total():\n    assert calculate_total([]) == 100.0\n")
+            f.write(
+                "from src.billing import calculate_total\ndef test_total():\n    assert calculate_total([]) == 100.0\n"
+            )
 
         scanner = InterfaceScanner(tmpdir)
         schema = scanner.scan(current_agent="developer")
@@ -69,7 +71,9 @@ def test_registry_checker_flow():
 
         cons_path = os.path.join(tmpdir, "tests", "test_billing.py")
         with open(cons_path, "w") as f:
-            f.write("from src.billing import calculate_total\ndef test_total():\n    assert calculate_total([]) == 100.0\n")
+            f.write(
+                "from src.billing import calculate_total\ndef test_total():\n    assert calculate_total([]) == 100.0\n"
+            )
 
         # Salvar snapshot inicial
         scanner = InterfaceScanner(tmpdir)

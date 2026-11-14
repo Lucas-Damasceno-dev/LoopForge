@@ -1,6 +1,7 @@
 """
 Conjunto curado de 10 problemas de benchmark com test suites para o LoopForge ELO Rating System.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -24,7 +25,13 @@ CURATED_BENCHMARK_PROBLEMS: list[BenchmarkProblem] = [
         stack="python",
         idea="Implement a function two_sum(nums: list[int], target: int) -> list[int] that finds indices of two numbers adding to target.",
         difficulty="easy",
-        user_stories=[{"id": "US-001", "title": "Two Sum Algorithm", "description": "Find pairs of numbers that match target sum."}],
+        user_stories=[
+            {
+                "id": "US-001",
+                "title": "Two Sum Algorithm",
+                "description": "Find pairs of numbers that match target sum.",
+            }
+        ],
     ),
     BenchmarkProblem(
         id="P-002",
@@ -32,7 +39,9 @@ CURATED_BENCHMARK_PROBLEMS: list[BenchmarkProblem] = [
         stack="javascript",
         idea="Implement isAnagram(str1, str2) and isPalindrome(str) functions in Node.js.",
         difficulty="easy",
-        user_stories=[{"id": "US-002", "title": "String Processing", "description": "Validate anagrams and palindromes."}],
+        user_stories=[
+            {"id": "US-002", "title": "String Processing", "description": "Validate anagrams and palindromes."}
+        ],
     ),
     BenchmarkProblem(
         id="P-003",
@@ -72,7 +81,9 @@ CURATED_BENCHMARK_PROBLEMS: list[BenchmarkProblem] = [
         stack="javascript",
         idea="Implement decodeJWT(token) and isTokenExpired(token) utility in Node.js without external dependencies.",
         difficulty="medium",
-        user_stories=[{"id": "US-007", "title": "JWT Utility", "description": "Parse JWT payload and check exp claim."}],
+        user_stories=[
+            {"id": "US-007", "title": "JWT Utility", "description": "Parse JWT payload and check exp claim."}
+        ],
     ),
     BenchmarkProblem(
         id="P-008",
@@ -88,7 +99,9 @@ CURATED_BENCHMARK_PROBLEMS: list[BenchmarkProblem] = [
         stack="go",
         idea="Implement a WorkerPool in Go with N worker routines processing job channels and gathering results.",
         difficulty="hard",
-        user_stories=[{"id": "US-009", "title": "Go Worker Pool", "description": "Process jobs concurrently with channels."}],
+        user_stories=[
+            {"id": "US-009", "title": "Go Worker Pool", "description": "Process jobs concurrently with channels."}
+        ],
     ),
     BenchmarkProblem(
         id="P-010",
@@ -132,7 +145,9 @@ CURATED_BENCHMARK_PROBLEMS: list[BenchmarkProblem] = [
         idea="Implement a RetryWithBackoff function in Go accepting maxAttempts, initialDelay, and a execution closure.",
         difficulty="medium",
         baseline_elo=1250.0,
-        user_stories=[{"id": "US-014", "title": "Retry Mechanism", "description": "Exponential backoff retry utility."}],
+        user_stories=[
+            {"id": "US-014", "title": "Retry Mechanism", "description": "Exponential backoff retry utility."}
+        ],
     ),
     BenchmarkProblem(
         id="P-015",

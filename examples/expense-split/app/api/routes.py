@@ -23,12 +23,14 @@ from app.services.settlement import SettlementService
 
 router = APIRouter()
 
+
 @router.post("/groups", response_model=GroupRead, status_code=status.HTTP_201_CREATED)
 def create_group(payload: GroupCreate, db: Session = Depends(get_db)) -> GroupService.create_group:
     """Cria um novo grupo."""
     repository = SQLAlchemyGroupRepository(db)
     service = GroupService(repository)
     return service.create_group(payload.name, [str(email) for email in payload.participant_emails])
+
 
 @router.get("/groups/{group_id}", response_model=GroupRead)
 def get_group(group_id: UUID, db: Session = Depends(get_db)) -> GroupService.view_group:
@@ -37,27 +39,25 @@ def get_group(group_id: UUID, db: Session = Depends(get_db)) -> GroupService.vie
     service = GroupService(repository)
     return service.view_group(group_id)
 
+
 @router.post(
     "/groups/{group_id}/participants",
     response_model=ParticipantRead,
     status_code=status.HTTP_201_CREATED,
 )
-def add_participant(
-    group_id: UUID, payload: ParticipantCreate, db: Session = Depends(get_db)
-) -> ParticipantRead:
+def add_participant(group_id: UUID, payload: ParticipantCreate, db: Session = Depends(get_db)) -> ParticipantRead:
     """Adiciona um participante a um grupo."""
     repository = SQLAlchemyGroupRepository(db)
     service = GroupService(repository)
     return service.add_participant(group_id, str(payload.email))
+
 
 @router.post(
     "/expenses/equal",
     response_model=ExpenseRead,
     status_code=status.HTTP_201_CREATED,
 )
-def create_equal_expense(
-    payload: EqualExpenseCreate, db: Session = Depends(get_db)
-) -> ExpenseRead:
+def create_equal_expense(payload: EqualExpenseCreate, db: Session = Depends(get_db)) -> ExpenseRead:
     """Registra despesa igualitária."""
     group_repository = SQLAlchemyGroupRepository(db)
     expense_repository = SQLAlchemyExpenseRepository(db)
@@ -70,14 +70,13 @@ def create_equal_expense(
         participant_ids=payload.participant_ids,
     )
 
+
 @router.post(
     "/expenses/custom",
     response_model=ExpenseRead,
     status_code=status.HTTP_201_CREATED,
 )
-def create_custom_expense(
-    payload: CustomExpenseCreate, db: Session = Depends(get_db)
-) -> ExpenseRead:
+def create_custom_expense(payload: CustomExpenseCreate, db: Session = Depends(get_db)) -> ExpenseRead:
     """Registra despesa customizada."""
     group_repository = SQLAlchemyGroupRepository(db)
     expense_repository = SQLAlchemyExpenseRepository(db)
@@ -97,6 +96,7 @@ def create_custom_expense(
         ],
     )
 
+
 @router.get("/groups/{group_id}/balances")
 def get_group_balances(group_id: UUID, db: Session = Depends(get_db)) -> dict:
     """Retorna os saldos calculados do grupo."""
@@ -104,6 +104,7 @@ def get_group_balances(group_id: UUID, db: Session = Depends(get_db)) -> dict:
     expense_repository = SQLAlchemyExpenseRepository(db)
     service = ExpenseService(group_repository, expense_repository)
     return service.get_group_balances(group_id)
+
 
 @router.post("/groups/{group_id}/settlement", response_model=list[TransferRead])
 def settle_group(group_id: UUID, db: Session = Depends(get_db)) -> list:

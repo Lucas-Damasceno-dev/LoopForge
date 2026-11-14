@@ -61,7 +61,6 @@ def test_tech_lead_node(tmp_path):
     assert res_reuse["next_agent"] == "test_writer"
 
 
-
 def test_developer_node(tmp_path):
     state = {
         "tech_spec": "# Spec\nImplement function",

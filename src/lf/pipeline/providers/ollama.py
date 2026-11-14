@@ -1,4 +1,5 @@
 """Provider Ollama (LLMs locais) com auto-descoberta via /api/tags."""
+
 import json
 import os
 from collections.abc import AsyncIterator

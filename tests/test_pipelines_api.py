@@ -228,4 +228,3 @@ async def test_pipelines_export_import_sync(client: AsyncClient, tmp_path):
     r = await client.post("/api/v1/pipelines/sync")
     assert r.status_code == 200
     assert "synced" in r.json()
-

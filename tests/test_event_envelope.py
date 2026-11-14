@@ -49,12 +49,8 @@ async def setup_test_db():
 @pytest.mark.asyncio
 async def test_publish_persiste_envelope_v1_com_seq_incremental():
     """Dois publishes na mesma run geram seq 1 e 2, persistidos no journal."""
-    env1 = await event_bus.publish(
-        "run-1", "run_created", {"idea": "Build login", "status": "pending"}
-    )
-    env2 = await event_bus.publish(
-        "run-1", "node_execution", {"node": "cpo", "status": "completed"}
-    )
+    env1 = await event_bus.publish("run-1", "run_created", {"idea": "Build login", "status": "pending"})
+    env2 = await event_bus.publish("run-1", "node_execution", {"node": "cpo", "status": "completed"})
 
     # Shape exato do envelope v1 (contrato)
     assert set(env1) == {"seq", "event", "run_id", "timestamp", "payload"}
@@ -109,9 +105,7 @@ def test_publish_sem_loop_ativo_fallback():
     """Sem event loop ativo, agendar o broadcast não levanta (fallback: apenas persiste)."""
     # Teste síncrono: não há loop ativo, então get_running_loop() levanta
     # RuntimeError, que _broadcast engole — o fallback do EventBus.
-    event_bus._broadcast(
-        {"seq": 1, "event": "x", "run_id": "run-x", "timestamp": "t", "payload": {}}
-    )
+    event_bus._broadcast({"seq": 1, "event": "x", "run_id": "run-x", "timestamp": "t", "payload": {}})
 
 
 @pytest.mark.asyncio
@@ -134,4 +128,3 @@ async def test_broadcast_retains_background_tasks():
     await asyncio.sleep(0.05)
     # Ao finalizar, a callback discard deve limpar as tarefas finalizadas
     assert len(_background_tasks) == 0
-

@@ -9,6 +9,7 @@ from app.models import Professional, Service, User
 def init_db() -> None:
     """Cria as tabelas e popula dados iniciais se necessário."""
     import app.models  # noqa: F401
+
     Base.metadata.create_all(bind=engine)
     seed_initial_data()
 

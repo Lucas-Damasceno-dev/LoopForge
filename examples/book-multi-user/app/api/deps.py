@@ -10,6 +10,7 @@ from app.models import User
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
+
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -25,15 +26,18 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
         raise credentials_exception
     return user
 
+
 def get_current_admin(current_user: User = Depends(get_current_user)) -> User:
     if current_user.role != "admin":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin role required")
     return current_user
 
+
 def get_current_professional(current_user: User = Depends(get_current_user)) -> User:
     if current_user.role != "professional":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Professional role required")
     return current_user
+
 
 def get_current_client(current_user: User = Depends(get_current_user)) -> User:
     if current_user.role != "client":

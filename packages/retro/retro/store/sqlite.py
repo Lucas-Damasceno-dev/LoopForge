@@ -85,7 +85,9 @@ class RetroStore:
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
             if stack:
-                cursor.execute("SELECT category, stack, recommendation, prompt_override FROM learnings WHERE stack = ?", (stack,))
+                cursor.execute(
+                    "SELECT category, stack, recommendation, prompt_override FROM learnings WHERE stack = ?", (stack,)
+                )
             else:
                 cursor.execute("SELECT category, stack, recommendation, prompt_override FROM learnings")
             for row in cursor.fetchall():

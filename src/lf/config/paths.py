@@ -1,4 +1,5 @@
 """Centralização de caminhos e constantes de diretório do LoopForge."""
+
 from pathlib import Path
 
 LOOPFORGE_DIR = Path(".loopforge")

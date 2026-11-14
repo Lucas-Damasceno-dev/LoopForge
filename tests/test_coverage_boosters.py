@@ -51,8 +51,8 @@ def test_detect_changed_files_empty(tmp_path):
 def test_extract_json_edge_cases():
     assert _extract_json_from_text("") is None
     assert _extract_json_from_text("Invalid text without json") is None
-    assert _extract_json_from_text("```json\n{\"title\": \"ABC\", \"count\": 5}\n```") == {"title": "ABC", "count": 5}
-    assert _extract_json_from_text("Result: {\"title\": \"XYZ\", \"count\": 2} done") == {"title": "XYZ", "count": 2}
+    assert _extract_json_from_text('```json\n{"title": "ABC", "count": 5}\n```') == {"title": "ABC", "count": 5}
+    assert _extract_json_from_text('Result: {"title": "XYZ", "count": 2} done') == {"title": "XYZ", "count": 2}
 
 
 def test_opencode_result_and_strip_ansi():
@@ -60,7 +60,6 @@ def test_opencode_result_and_strip_ansi():
     assert res.success is True
     assert res.clean_stdout == "hello"
     assert strip_ansi("\x1b[31mtest\x1b[0m") == "test"
-
 
 
 def test_call_llm_via_opencode_with_schema_mock():

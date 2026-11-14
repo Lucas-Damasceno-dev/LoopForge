@@ -75,7 +75,9 @@ class OpenCodeRunner:
                 duration_seconds=0.0,
             )
 
-        model_to_use = str(model or os.environ.get("OPENCODE_MODEL") or DEFAULT_OPENCODE_MODEL or "oc/deepseek-v4-flash-free")
+        model_to_use = str(
+            model or os.environ.get("OPENCODE_MODEL") or DEFAULT_OPENCODE_MODEL or "oc/deepseek-v4-flash-free"
+        )
         root = Path(project_root).resolve()
         # O cwd do subprocesso precisa existir — o opencode (via --dir) faz
         # chdir para root e falharia se o dir da run não estivesse criado.

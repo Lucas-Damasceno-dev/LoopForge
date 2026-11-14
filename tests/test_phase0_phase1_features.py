@@ -1,4 +1,5 @@
 """Testes de validação para Decisão de Stack pelo Tech Lead, lessons.md e lf pr."""
+
 from click.testing import CliRunner
 
 from lf.cli.commands.pr import create_git_pr, pr_cmd

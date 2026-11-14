@@ -8,6 +8,7 @@ from lf.pipeline.nodes.parallel_audit import parallel_audit
 
 def test_parallel_audit_timeout_does_not_block_main_thread(monkeypatch):
     """Garante que timeout interrompe a espera imediatamente sem travar o shutdown."""
+
     def hanging_appsec(_state):
         time.sleep(10)
         return {"security_report": {"status": "hang"}}
@@ -40,9 +41,11 @@ def test_parallel_audit_default_timeout_applied(monkeypatch):
     """Garante que o timeout default de 180s é aplicado caso LF_AUDIT_TIMEOUT não seja definido."""
     with patch.dict("os.environ", {}, clear=True):
         import os
+
         os.environ.pop("LF_AUDIT_TIMEOUT", None)
         # Verifica se o default está definido como 180
         from lf.pipeline.nodes import parallel_audit as pa_module
+
         # Executando normalmente com mocks rápidos
         monkeypatch.setattr("lf.pipeline.nodes.parallel_audit.appsec", lambda _: {"security_report": {}})
         monkeypatch.setattr("lf.pipeline.nodes.parallel_audit.devops", lambda _: {"devops_report": {}})

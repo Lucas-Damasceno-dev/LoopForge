@@ -82,7 +82,8 @@ EXPOSE 8000
 CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 """
 
-    db_service = """
+    db_service = (
+        """
   db:
     image: postgres:16-alpine
     container_name: loopforge-db
@@ -94,12 +95,19 @@ CMD ["python", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-""" if uses_db else ""
+"""
+        if uses_db
+        else ""
+    )
 
-    volume_def = """
+    volume_def = (
+        """
 volumes:
   postgres_data:
-""" if uses_db else ""
+"""
+        if uses_db
+        else ""
+    )
 
     depends_on_block = "depends_on:\n      - db" if uses_db else ""
     db_env_block = "- DATABASE_URL=postgresql://postgres:postgres@db:5432/app_db" if uses_db else ""
@@ -223,9 +231,7 @@ CMD ["./app"]
         devcontainer = {
             "name": f"LoopForge Rust ({run_id[:8]})",
             "image": base_image,
-            "customizations": {
-                "vscode": {"extensions": ["rust-lang.rust-analyzer"]}
-            },
+            "customizations": {"vscode": {"extensions": ["rust-lang.rust-analyzer"]}},
             "forwardPorts": suggested_ports,
         }
         dockerignore = "target\n.git\n"

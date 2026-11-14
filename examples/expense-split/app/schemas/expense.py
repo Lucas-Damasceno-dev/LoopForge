@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+
 class SplitRead(BaseModel):
     """Resposta de divisão de despesa."""
 
@@ -13,6 +14,7 @@ class SplitRead(BaseModel):
     participant_id: UUID
     amount: Decimal
     percentage: Decimal | None = None
+
 
 class ExpenseRead(BaseModel):
     """Resposta de despesa."""
@@ -27,12 +29,14 @@ class ExpenseRead(BaseModel):
     split_type: str
     splits: list[SplitRead] = []
 
+
 class SplitIn(BaseModel):
     """Entrada de divisão customizada."""
 
     participant_id: UUID
     amount: Decimal | None = None
     percentage: Decimal | None = None
+
 
 class EqualExpenseCreate(BaseModel):
     """Payload para despesa igualitária."""
@@ -42,6 +46,7 @@ class EqualExpenseCreate(BaseModel):
     paid_by: UUID
     amount: Decimal = Field(gt=0)
     participant_ids: list[UUID] | None = None
+
 
 class CustomExpenseCreate(BaseModel):
     """Payload para despesa customizada."""

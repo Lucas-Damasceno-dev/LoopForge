@@ -5,6 +5,7 @@ from typing import Any
 
 from app.models.entities import Expense, Group, Participant
 
+
 class GroupRepository(ABC):
     """Interface do repositório de grupos."""
 
@@ -22,6 +23,7 @@ class GroupRepository(ABC):
     def add_participant(self, group_id: Any, participant: Participant) -> Participant:
         """Persiste um participante em um grupo."""
         raise NotImplementedError
+
 
 class ExpenseRepository(ABC):
     """Interface do repositório de despesas."""

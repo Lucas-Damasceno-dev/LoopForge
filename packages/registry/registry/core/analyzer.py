@@ -32,7 +32,11 @@ def analyze_signature_change(old_sig: str, new_sig: str) -> Tuple[bool, str, str
         added = new_params[len(old_params) :]
         has_required = any("=" not in p and "?" not in p for p in added)
         if has_required:
-            return True, "parameter_added_without_default", f"Parâmetro obrigatório adicionado sem valor padrão: {added}"
+            return (
+                True,
+                "parameter_added_without_default",
+                f"Parâmetro obrigatório adicionado sem valor padrão: {added}",
+            )
         else:
             return False, "additive_change", f"Parâmetro opcional adicionado: {added}"
 

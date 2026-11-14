@@ -92,5 +92,3 @@ def test_cli_plan_and_run(tmp_path):
         res_run = runner.invoke(run_cmd, ["--mock", "--idea", "Test CLI Vision"])
         assert res_run.exit_code == 0
         assert "LoopForge Run" in res_run.output
-
-

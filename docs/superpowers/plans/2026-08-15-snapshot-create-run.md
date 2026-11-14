@@ -125,10 +125,13 @@ async def test_snapshot_sem_pipeline_id():
 async def test_snapshot_invalido_422():
     """Snapshot com ciclo → 422 (validação reutilizada do template)."""
     app = create_app()
-    ciclico = {**PIPELINE_BODY, "edges": [
-        {"source": "n1", "target": "n2", "type": "sequential", "condition": None, "max_retries": 0},
-        {"source": "n2", "target": "n1", "type": "sequential", "condition": None, "max_retries": 0},
-    ]}
+    ciclico = {
+        **PIPELINE_BODY,
+        "edges": [
+            {"source": "n1", "target": "n2", "type": "sequential", "condition": None, "max_retries": 0},
+            {"source": "n2", "target": "n1", "type": "sequential", "condition": None, "max_retries": 0},
+        ],
+    }
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         r = await ac.post(
             "/api/v1/runs",

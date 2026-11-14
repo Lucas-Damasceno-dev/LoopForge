@@ -13,14 +13,43 @@ class Vulnerability:
 
 
 class SecurityScanner:
-    SUPPORTED_EXTENSIONS = (".py", ".js", ".ts", ".jsx", ".tsx", ".go", ".rs", ".java", ".env", ".yml", ".yaml", ".json")
+    SUPPORTED_EXTENSIONS = (
+        ".py",
+        ".js",
+        ".ts",
+        ".jsx",
+        ".tsx",
+        ".go",
+        ".rs",
+        ".java",
+        ".env",
+        ".yml",
+        ".yaml",
+        ".json",
+    )
 
     PATTERNS = [
-        (r"(?i)(api[_-]?key|secret|password|private[_-]?key|token)\s*[:=]\s*['\"][A-Za-z0-9/\+=_-]{16,}['\"]", "SEC-001", "Hardcoded API Key, Secret or Token"),
+        (
+            r"(?i)(api[_-]?key|secret|password|private[_-]?key|token)\s*[:=]\s*['\"][A-Za-z0-9/\+=_-]{16,}['\"]",
+            "SEC-001",
+            "Hardcoded API Key, Secret or Token",
+        ),
         (r"(?i)(eval\(|Function\(|exec\()", "SEC-002", "Use of dangerous dynamic code evaluation (eval/exec)"),
-        (r"(?i)(os\.system\(|subprocess\.Popen\(.*shell\s*=\s*True|Runtime\.getRuntime\(\)\.exec\(|child_process\.exec\()", "SEC-003", "Potential OS Command Injection"),
-        (r"(?i)(verify\s*=\s*False|rejectUnauthorized\s*:\s*false|InsecureSkipVerify\s*:\s*true)", "SEC-004", "Insecure TLS/SSL verification disabled"),
-        (r"(?i)http://(?!localhost|127\.0\.0\.1)[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", "SEC-005", "Insecure Plaintext HTTP protocol URL"),
+        (
+            r"(?i)(os\.system\(|subprocess\.Popen\(.*shell\s*=\s*True|Runtime\.getRuntime\(\)\.exec\(|child_process\.exec\()",
+            "SEC-003",
+            "Potential OS Command Injection",
+        ),
+        (
+            r"(?i)(verify\s*=\s*False|rejectUnauthorized\s*:\s*false|InsecureSkipVerify\s*:\s*true)",
+            "SEC-004",
+            "Insecure TLS/SSL verification disabled",
+        ),
+        (
+            r"(?i)http://(?!localhost|127\.0\.0\.1)[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}",
+            "SEC-005",
+            "Insecure Plaintext HTTP protocol URL",
+        ),
     ]
 
     def scan_directory(self, root_dir: str | Path = ".") -> list[Vulnerability]:
@@ -75,7 +104,11 @@ class SecurityScanner:
                 lines = content.splitlines()
                 dangerous_lines = set()
                 for node in ast.walk(tree):
-                    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("eval", "exec"):
+                    if (
+                        isinstance(node, ast.Call)
+                        and isinstance(node.func, ast.Name)
+                        and node.func.id in ("eval", "exec")
+                    ):
                         dangerous_lines.add(node.lineno)
 
                 if not dangerous_lines:
@@ -99,4 +132,3 @@ class SecurityScanner:
                 continue
 
         return fixed_count
-

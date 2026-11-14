@@ -1,4 +1,5 @@
 """Serviços de criação e gerenciamento de grupos."""
+
 from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Sequence
@@ -7,6 +8,7 @@ from app.core.exceptions import InviteExpiredError, NotFoundError, ValidationErr
 from app.models.entities import Group, Participant
 from app.services.notifications import NotificationService
 from app.utils import is_mock
+
 
 class GroupService:
     """Serviço para criar grupos, convidar participantes e visualizar grupos."""

@@ -8,6 +8,7 @@ from app.schemas.professional import ProfessionalCreate, ProfessionalRead, Profe
 
 router = APIRouter()
 
+
 @router.get("/", response_model=list[ProfessionalRead])
 def list_professionals(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """
@@ -16,11 +17,10 @@ def list_professionals(db: Session = Depends(get_db), current_user: User = Depen
     professionals = db.query(Professional).all()
     return professionals
 
+
 @router.post("/", response_model=ProfessionalRead, status_code=status.HTTP_201_CREATED)
 def create_professional(
-    professional_data: ProfessionalCreate,
-    db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    professional_data: ProfessionalCreate, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)
 ):
     """
     Create a professional (admin only).
@@ -42,8 +42,11 @@ def create_professional(
     db.refresh(professional)
     return professional
 
+
 @router.get("/{professional_id}", response_model=ProfessionalRead)
-def get_professional(professional_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_professional(
+    professional_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+):
     """
     Get a professional by ID.
     """
@@ -52,12 +55,13 @@ def get_professional(professional_id: int, db: Session = Depends(get_db), curren
         raise HTTPException(status_code=404, detail="Professional not found")
     return professional
 
+
 @router.put("/{professional_id}", response_model=ProfessionalRead)
 def update_professional(
     professional_id: int,
     professional_data: ProfessionalUpdate,
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_admin),
 ):
     """
     Update a professional (admin only).
@@ -71,6 +75,7 @@ def update_professional(
     db.commit()
     db.refresh(professional)
     return professional
+
 
 @router.delete("/{professional_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_professional(professional_id: int, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):

@@ -1,4 +1,3 @@
-
 import click
 from rich.console import Console
 from rich.table import Table
@@ -19,6 +18,7 @@ def audit_cmd(directory: str, fix: bool, output_format: str):
 
     if output_format == "json":
         import json
+
         data = [
             {
                 "file_path": v.file_path,

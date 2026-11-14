@@ -1,4 +1,5 @@
 """Comando CLI 'lf resume' para retomar a execução de pipelines do último checkpoint salvo."""
+
 import click
 from rich.console import Console
 from rich.table import Table

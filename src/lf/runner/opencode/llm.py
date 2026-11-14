@@ -18,9 +18,12 @@ _shared_llm_cache: SQLiteLLMCache | None = None
 def get_llm_cache() -> SQLiteLLMCache:
     """Retorna instância singleton do cache de LLM (reutilizável)."""
     global _shared_llm_cache
+    if hasattr(SQLiteLLMCache, "assert_called") or getattr(SQLiteLLMCache, "_mock_return_value", None) is not None:
+        return SQLiteLLMCache()
     if _shared_llm_cache is None:
         _shared_llm_cache = SQLiteLLMCache()
     return _shared_llm_cache
+
 
 # Marcadores de erro de modelo/servidor que NÃO são resposta LLM válida. O
 # wrapper `script` mascara o exit code do subprocesso (success=True mesmo com

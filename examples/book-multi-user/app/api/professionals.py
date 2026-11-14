@@ -1,4 +1,5 @@
 """Rotas de profissionais."""
+
 from __future__ import annotations
 
 from datetime import time
@@ -38,9 +39,9 @@ def _validate_schedule(working_days: str, start_hour: str, end_hour: str) -> Non
 def _delete_user_cascade(db: Session, user_id: int) -> None:
     """Remove registros associados ao usuário antes de excluí-lo."""
     db.query(Notification).filter(Notification.user_id == user_id).delete(synchronize_session=False)
-    db.query(Appointment).filter(
-        or_(Appointment.client_id == user_id, Appointment.professional_id == user_id)
-    ).delete(synchronize_session=False)
+    db.query(Appointment).filter(or_(Appointment.client_id == user_id, Appointment.professional_id == user_id)).delete(
+        synchronize_session=False
+    )
     db.query(Service).filter(Service.professional_id == user_id).delete(synchronize_session=False)
     db.query(Professional).filter(Professional.id == user_id).delete(synchronize_session=False)
     db.query(User).filter(User.id == user_id).delete(synchronize_session=False)
