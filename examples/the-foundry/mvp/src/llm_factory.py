@@ -25,7 +25,7 @@ def get_llm_client(provider: str, model_name: str, temperature: float = 0.1) -> 
             model=model_name,
             api_key=openrouter_api_key,
             base_url="https://openrouter.ai/api/v1",
-            temperature=temperature
+            temperature=temperature,
         )
     else:
         raise ValueError(f"Unsupported LLM provider: {provider}")

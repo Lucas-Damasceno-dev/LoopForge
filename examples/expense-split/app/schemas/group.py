@@ -6,6 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+
 class ParticipantRead(BaseModel):
     """Resposta de participante."""
 
@@ -16,11 +17,13 @@ class ParticipantRead(BaseModel):
     status: str
     balance: Decimal = Decimal("0.00")
 
+
 class GroupCreate(BaseModel):
     """Payload para criação de grupo."""
 
     name: str = Field(min_length=1, max_length=120)
     participant_emails: list[EmailStr] = []
+
 
 class GroupRead(BaseModel):
     """Resposta de grupo."""
@@ -31,6 +34,7 @@ class GroupRead(BaseModel):
     name: str
     status: str
     participants: list[ParticipantRead] = []
+
 
 class ParticipantCreate(BaseModel):
     """Payload para adicionar participante."""

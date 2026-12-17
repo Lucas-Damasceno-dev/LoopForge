@@ -217,7 +217,9 @@ def _collect_run_files(run_dir: Path) -> list[RunFileItem]:
     items: list[RunFileItem] = []
     resolved_run_dir = run_dir.resolve()
     for root, dirs, files in os.walk(run_dir, followlinks=False):
-        dirs[:] = [d for d in dirs if d not in _SKIP_DIRS and (Path(root) / d).resolve().is_relative_to(resolved_run_dir)]
+        dirs[:] = [
+            d for d in dirs if d not in _SKIP_DIRS and (Path(root) / d).resolve().is_relative_to(resolved_run_dir)
+        ]
         for f in files:
             full = Path(root) / f
             try:
@@ -279,7 +281,9 @@ async def export_run_zip(
     resolved_run_dir = run_dir.resolve()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for root, dirs, files in os.walk(run_dir, followlinks=False):
-            dirs[:] = [d for d in dirs if d not in _SKIP_DIRS and (Path(root) / d).resolve().is_relative_to(resolved_run_dir)]
+            dirs[:] = [
+                d for d in dirs if d not in _SKIP_DIRS and (Path(root) / d).resolve().is_relative_to(resolved_run_dir)
+            ]
             for f in files:
                 full = Path(root) / f
                 try:

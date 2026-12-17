@@ -4,6 +4,7 @@ from sqlalchemy.orm import relationship
 
 from app.db.base import Base
 
+
 class Notification(Base):
     __tablename__ = "notifications"
 

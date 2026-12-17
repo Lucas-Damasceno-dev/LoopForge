@@ -1,4 +1,5 @@
 """Ambiente de migrações Alembic."""
+
 from logging.config import fileConfig
 
 from alembic import context
@@ -17,6 +18,7 @@ config.set_main_option("sqlalchemy.url", settings.database_url)
 
 target_metadata = Base.metadata
 
+
 def run_migrations_offline() -> None:
     """Executa migrações no modo offline."""
     context.configure(
@@ -27,6 +29,7 @@ def run_migrations_offline() -> None:
 
     with context.begin_transaction():
         context.run_migrations()
+
 
 def run_migrations_online() -> None:
     """Executa migrações no modo online."""
@@ -44,6 +47,7 @@ def run_migrations_online() -> None:
 
         with context.begin_transaction():
             context.run_migrations()
+
 
 if context.is_offline_mode():
     run_migrations_offline()

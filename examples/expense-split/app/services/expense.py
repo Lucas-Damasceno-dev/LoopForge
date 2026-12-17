@@ -1,10 +1,12 @@
 """Serviços de cálculo e registro de despesas."""
+
 from decimal import Decimal
 from typing import Mapping, Sequence
 
 from app.core.exceptions import ExpenseValidationError
 from app.models.entities import Expense
 from app.utils import cents_to_money, first_not_none, money_to_cents, round_money, sum_money
+
 
 def _normalize_custom_values(values):
     """Normaliza valores customizados para dict[str, Decimal]."""
@@ -32,13 +34,12 @@ def _normalize_custom_values(values):
             )
 
         if participant is None or amount is None:
-            raise ExpenseValidationError(
-                "Custom split entries must have participant and amount"
-            )
+            raise ExpenseValidationError("Custom split entries must have participant and amount")
 
         normalized[str(participant)] = round_money(amount)
 
     return normalized
+
 
 def calculate_equal_split(total, participants: Sequence[str]) -> dict[str, Decimal]:
     """Calcula divisão igualitária de uma despesa.
@@ -75,6 +76,7 @@ def calculate_equal_split(total, participants: Sequence[str]) -> dict[str, Decim
 
     return result
 
+
 def validate_custom_split(total, values) -> bool:
     """Valida se os valores customizados somam exatamente o total.
 
@@ -101,11 +103,10 @@ def validate_custom_split(total, values) -> bool:
 
     actual = sum_money(normalized.values())
     if actual != total:
-        raise ExpenseValidationError(
-            f"Custom split sum {actual} does not match total {total}"
-        )
+        raise ExpenseValidationError(f"Custom split sum {actual} does not match total {total}")
 
     return True
+
 
 def calculate_custom_split(total, values) -> dict[str, Decimal]:
     """Calcula divisão customizada validando a soma dos valores.
@@ -123,6 +124,7 @@ def calculate_custom_split(total, values) -> dict[str, Decimal]:
     normalized = _normalize_custom_values(values)
     validate_custom_split(total, normalized)
     return normalized
+
 
 class ExpenseService:
     """Serviço para registrar e consultar despesas."""

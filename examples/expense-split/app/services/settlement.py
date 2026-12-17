@@ -1,10 +1,12 @@
 """Algoritmo de liquidação com número mínimo de transferências."""
+
 from decimal import Decimal
 from typing import Optional
 
 from app.core.exceptions import SettlementError
 from app.services.balances import calculate_balances, validate_balances
 from app.utils import round_money
+
 
 class SettlementTransfer(dict):
     """Representa uma transferência do plano de liquidação.
@@ -32,7 +34,9 @@ class SettlementTransfer(dict):
         self.amount = amount
         self.reason = reason
 
+
 Transfer = SettlementTransfer
+
 
 def generate_settlement_plan(balances) -> list[SettlementTransfer]:
     """Gera um plano de liquidação usando greedy por maior saldo.
@@ -86,6 +90,7 @@ def generate_settlement_plan(balances) -> list[SettlementTransfer]:
             j += 1
 
     return plan
+
 
 class SettlementService:
     """Serviço para gerar planos de liquidação."""

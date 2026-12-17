@@ -32,8 +32,6 @@ def test_dispatcher_emits_failed_event_when_qa_retries_exhausted():
     assert result.get("error")
     assert "QA retries exhausted" in result.get("error")
     assert any(
-        call.args[0] == "pipeline_failed"
-        and call.args[1] == task.id
-        and call.args[2].get("status") == "failed"
+        call.args[0] == "pipeline_failed" and call.args[1] == task.id and call.args[2].get("status") == "failed"
         for call in mock_broadcast.call_args_list
     )

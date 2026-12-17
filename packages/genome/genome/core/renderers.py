@@ -7,7 +7,9 @@ from genome.store.models import Genome
 def render_markdown(genome: Genome) -> str:
     lines = []
     lines.append(f"# 🧬 Codebase Genome v{genome.version}")
-    lines.append(f"**Root**: `{genome.repo.root}` | **Files**: {genome.repo.total_files} | **Lines**: {genome.repo.total_lines}")
+    lines.append(
+        f"**Root**: `{genome.repo.root}` | **Files**: {genome.repo.total_files} | **Lines**: {genome.repo.total_lines}"
+    )
     lines.append("")
 
     # Linguagens
@@ -38,7 +40,9 @@ def render_markdown(genome: Genome) -> str:
     lines.append("")
     lines.append("## 📐 Convenções")
     if genome.conventions.testing:
-        lines.append(f"- **Testes**: {genome.conventions.testing.get('framework')} em `{genome.conventions.testing.get('location')}`")
+        lines.append(
+            f"- **Testes**: {genome.conventions.testing.get('framework')} em `{genome.conventions.testing.get('location')}`"
+        )
     if genome.conventions.error_handling:
         lines.append(f"- **Tratamento de Erros**: `{genome.conventions.error_handling.pattern}`")
 

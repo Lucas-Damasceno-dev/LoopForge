@@ -1,4 +1,5 @@
 """Regras de disponibilidade e jornada de trabalho."""
+
 from __future__ import annotations
 
 from datetime import datetime, time

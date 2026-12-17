@@ -1,15 +1,18 @@
 """Exportação de despesas em CSV."""
+
 import csv
 import io
 from collections.abc import Mapping
 
 from app.utils import first_not_none
 
+
 def _expense_value(expense, *names):
     """Obtém o primeiro campo existente em uma despesa."""
     if isinstance(expense, Mapping):
         return first_not_none(*(expense.get(name) for name in names))
     return first_not_none(*(getattr(expense, name, None) for name in names))
+
 
 def export_expenses_csv(expenses) -> str:
     """Gera um CSV com as despesas informadas.
@@ -22,9 +25,7 @@ def export_expenses_csv(expenses) -> str:
     """
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(
-        ["id", "group_id", "payer", "amount", "description", "created_at"]
-    )
+    writer.writerow(["id", "group_id", "payer", "amount", "description", "created_at"])
 
     for expense in expenses:
         writer.writerow(
@@ -39,6 +40,7 @@ def export_expenses_csv(expenses) -> str:
         )
 
     return output.getvalue()
+
 
 class ExportService:
     """Serviço de exportação de despesas."""

@@ -26,7 +26,9 @@ class TelemetryStore:
                 """
             )
 
-    def log_event(self, session_id: str, task_id: str, node: str, status: str, duration: float = 0.0, cost: float = 0.0):
+    def log_event(
+        self, session_id: str, task_id: str, node: str, status: str, duration: float = 0.0, cost: float = 0.0
+    ):
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 """

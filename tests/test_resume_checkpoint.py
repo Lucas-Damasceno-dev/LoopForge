@@ -28,7 +28,6 @@ def test_dispatcher_checkpoint_save_and_resume(tmp_path):
     assert resumed_result.get("next_agent") in ("devops", "__end__", "END", "FINISH", None)
 
 
-
 def test_cli_resume_command_list_and_exec(tmp_path):
     os.chdir(tmp_path)
     runner = CliRunner()

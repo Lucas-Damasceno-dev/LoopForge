@@ -1,4 +1,5 @@
 """Suíte de testes para as novas funcionalidades e refatorações da branch feature/antigravity-v6-features."""
+
 from click.testing import CliRunner
 
 from lf.cli.commands.diff import diff_cmd
@@ -53,7 +54,12 @@ def test_memory_manager(tmp_path):
     db_file = tmp_path / "memory.sqlite"
     mem = MemoryManager(db_path=str(db_file))
 
-    mem.save_lesson(run_id="run-101", stack="python", idea="API REST FastAPI", lesson_text="Usar Pydantic v2 para esquemas rigorosos.")
+    mem.save_lesson(
+        run_id="run-101",
+        stack="python",
+        idea="API REST FastAPI",
+        lesson_text="Usar Pydantic v2 para esquemas rigorosos.",
+    )
     lessons = mem.search_relevant_lessons(query="FastAPI", stack="python")
 
     assert len(lessons) > 0

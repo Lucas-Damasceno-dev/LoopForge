@@ -1,4 +1,5 @@
 """Comando CLI 'lf explore' para navegar interativamente pelo histórico de execuções e decisões humanas."""
+
 import sqlite3
 from pathlib import Path
 
@@ -15,7 +16,9 @@ def explore_cmd(db_path: str):
     """Navega pelo histórico de execuções de pipeline e histórico de decisões humanas (HITL)."""
     db_file = Path(db_path).resolve()
     if not db_file.exists():
-        console.print(f"[yellow]Nenhum banco de histórico encontrado em {db_file}. Executando inicialização...[/yellow]")
+        console.print(
+            f"[yellow]Nenhum banco de histórico encontrado em {db_file}. Executando inicialização...[/yellow]"
+        )
         return
 
     conn = sqlite3.connect(str(db_file))
@@ -25,7 +28,9 @@ def explore_cmd(db_path: str):
 
     # 1. Pipeline Runs Table
     try:
-        cursor.execute("SELECT id, idea, status, stack, duration_seconds, created_at FROM pipeline_runs ORDER BY created_at DESC LIMIT 10")
+        cursor.execute(
+            "SELECT id, idea, status, stack, duration_seconds, created_at FROM pipeline_runs ORDER BY created_at DESC LIMIT 10"
+        )
         runs = cursor.fetchall()
         if runs:
             table_runs = Table(title="🚀 Execuções Recentes de Pipeline (runs)")
@@ -38,7 +43,13 @@ def explore_cmd(db_path: str):
 
             for r in runs:
                 st = r[2]
-                st_fmt = f"[green]{st}[/green]" if st == "done" else f"[red]{st}[/red]" if st == "failed" else f"[yellow]{st}[/yellow]"
+                st_fmt = (
+                    f"[green]{st}[/green]"
+                    if st == "done"
+                    else f"[red]{st}[/red]"
+                    if st == "failed"
+                    else f"[yellow]{st}[/yellow]"
+                )
                 table_runs.add_row(r[0][:8], r[1][:40], st_fmt, r[3], f"{r[4]:.1f}s", str(r[5])[:19])
 
             console.print(table_runs)
@@ -48,7 +59,9 @@ def explore_cmd(db_path: str):
 
     # 2. Human Decisions Table
     try:
-        cursor.execute("SELECT id, run_id, gate_node, action, feedback_category, feedback_message, timestamp FROM human_decisions ORDER BY timestamp DESC LIMIT 10")
+        cursor.execute(
+            "SELECT id, run_id, gate_node, action, feedback_category, feedback_message, timestamp FROM human_decisions ORDER BY timestamp DESC LIMIT 10"
+        )
         decisions = cursor.fetchall()
         if decisions:
             table_dec = Table(title="👤 Histórico de Decisões Humana (HITL)")
@@ -62,7 +75,13 @@ def explore_cmd(db_path: str):
 
             for d in decisions:
                 act = d[3]
-                act_fmt = f"[green]{act}[/green]" if act == "approve" else f"[red]{act}[/red]" if act == "abort" else f"[blue]{act}[/blue]"
+                act_fmt = (
+                    f"[green]{act}[/green]"
+                    if act == "approve"
+                    else f"[red]{act}[/red]"
+                    if act == "abort"
+                    else f"[blue]{act}[/blue]"
+                )
                 table_dec.add_row(d[0][:8], d[1][:8], d[2], act_fmt, str(d[4] or "-"), str(d[5] or "-"), str(d[6])[:19])
 
             console.print(table_dec)

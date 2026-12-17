@@ -1,4 +1,5 @@
 """Testes do `lf serve --no-ui`: rotas de dashboard condicionais em create_app()."""
+
 import pytest
 from httpx import ASGITransport, AsyncClient
 

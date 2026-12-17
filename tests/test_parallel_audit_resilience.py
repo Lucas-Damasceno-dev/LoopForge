@@ -30,4 +30,3 @@ def test_parallel_audit_resiliente_quando_appsec_falha(monkeypatch):
     assert result["devops_manifest"] == {"pipeline": "ok"}
     assert "appsec falhou" in (result.get("error") or "")
     assert result["next_agent"] == "FINISH"
-

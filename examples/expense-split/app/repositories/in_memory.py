@@ -5,6 +5,7 @@ from __future__ import annotations
 from app.core.exceptions import GroupNotFoundError
 from app.models.entities import Expense, Group, Payment, Participant
 
+
 class InMemoryRepository:
     """Repositório simples em memória.
 

@@ -1,4 +1,5 @@
 """Serviço de registros de pagamentos."""
+
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
@@ -6,6 +7,7 @@ from typing import Optional
 
 from app.core.exceptions import PaymentError
 from app.utils import is_mock, round_money
+
 
 @dataclass
 class Payment:
@@ -18,6 +20,7 @@ class Payment:
     reason: str = ""
     id: Optional[str] = None
     created_at: datetime = field(default_factory=datetime.utcnow)
+
 
 class PaymentService:
     """Serviço para registrar e consultar pagamentos."""
@@ -93,6 +96,7 @@ class PaymentService:
         if self.repository is None:
             return []
         return self.repository.list_payments(group_id)
+
 
 def register_payment(
     payer: str,

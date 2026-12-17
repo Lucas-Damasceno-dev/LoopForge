@@ -1,8 +1,10 @@
 """Entidades de domínio do divisor de despesas."""
+
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional
+
 
 @dataclass
 class Participant:
@@ -26,6 +28,7 @@ class Participant:
     name: str = ""
     created_at: datetime = field(default_factory=datetime.utcnow)
 
+
 @dataclass
 class Group:
     """Grupo de despesas.
@@ -44,12 +47,14 @@ class Group:
     id: Optional[str] = None
     created_at: datetime = field(default_factory=datetime.utcnow)
 
+
 @dataclass
 class ExpenseSplit:
     """Divisão individual de uma despesa."""
 
     participant: str
     amount: Decimal
+
 
 @dataclass
 class Expense:

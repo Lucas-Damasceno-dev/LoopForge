@@ -44,9 +44,7 @@ async def setup_migration_env(tmp_path, monkeypatch):
 def _read_backfill(db_path: str) -> list[tuple]:
     conn = sqlite3.connect(db_path)
     try:
-        return conn.execute(
-            "SELECT id, thread_id, parent_run_id FROM pipeline_runs ORDER BY id"
-        ).fetchall()
+        return conn.execute("SELECT id, thread_id, parent_run_id FROM pipeline_runs ORDER BY id").fetchall()
     finally:
         conn.close()
 
@@ -88,9 +86,7 @@ async def test_migration_additive_backfill_idempotent():
     rows = _read_backfill(db_path)
     assert len(rows) == 2
     for rid, thread_id, parent_run_id in rows:
-        assert thread_id == f"run-{rid}-task-{rid[:8]}", (
-            f"backfill inesperado para {rid}: {thread_id}"
-        )
+        assert thread_id == f"run-{rid}-task-{rid[:8]}", f"backfill inesperado para {rid}: {thread_id}"
         assert parent_run_id is None
 
     # 5. Idempotência: 2ª execução não quebra nem duplica/reescreve
@@ -99,6 +95,4 @@ async def test_migration_additive_backfill_idempotent():
     rows = _read_backfill(db_path)
     assert len(rows) == 2, f"idempotência quebrou: {len(rows)} linhas"
     for rid, thread_id, _parent_run_id in rows:
-        assert thread_id == f"run-{rid}-task-{rid[:8]}", (
-            f"2ª execução reescreveu backfill de {rid}: {thread_id}"
-        )
+        assert thread_id == f"run-{rid}-task-{rid[:8]}", f"2ª execução reescreveu backfill de {rid}: {thread_id}"

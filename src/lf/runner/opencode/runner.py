@@ -1,4 +1,5 @@
 import os
+import shlex
 import shutil
 import signal
 import subprocess
@@ -7,6 +8,7 @@ from contextlib import suppress
 from pathlib import Path
 
 from lf.pipeline.llm_factory import resolve_default_model
+from lf.runner.process_utils import _collect_descendants, kill_process_tree
 
 from .models import OpenCodeResult
 
@@ -73,7 +75,9 @@ class OpenCodeRunner:
                 duration_seconds=0.0,
             )
 
-        model_to_use = model or os.environ.get("OPENCODE_MODEL", DEFAULT_OPENCODE_MODEL)
+        model_to_use = str(
+            model or os.environ.get("OPENCODE_MODEL") or DEFAULT_OPENCODE_MODEL or "oc/deepseek-v4-flash-free"
+        )
         root = Path(project_root).resolve()
         # O cwd do subprocesso precisa existir — o opencode (via --dir) faz
         # chdir para root e falharia se o dir da run não estivesse criado.
@@ -94,11 +98,9 @@ class OpenCodeRunner:
             )
 
         # opencode run requer TTY; envolvemos com script (pseudoterminal)
-        safe_prompt = prompt.replace("'", "'\\''")
-        # --dir força o chdir do opencode para o dir da run (o subprocesso herda
-        # PWD, e o opencode resolve a sessão via PWD). Sem isso o agente escreve
-        # testes/ no repo real em vez do output_dir da run.
-        cmd = ["script", "-q", "-c", f"opencode run '{safe_prompt}' -m {model_to_use} --dir {root} --pure", "/dev/null"]
+        # Usamos shlex.join para garantir escape e quoting imunes a injeção shell e espaços em caminhos
+        inner_cmd = shlex.join(["opencode", "run", prompt, "-m", model_to_use, "--dir", str(root), "--pure"])
+        cmd = ["script", "-q", "-c", inner_cmd, "/dev/null"]
 
         proc: subprocess.Popen[str] | None = None
         try:
@@ -134,28 +136,8 @@ class OpenCodeRunner:
             timed_out_stdout = (
                 exc.stdout.decode(errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
             )
-            # Mata a árvore inteira no timeout:
-            # 1. killpg no grupo do `script` (start_new_session=True cria grupo
-            #    próprio com pgid == pid do líder) — mata o `script` e quem
-            #    estiver no grupo dele;
-            # 2. mata os DESCENDENTES do `script` explicitamente: o `script`
-            #    spawna o filho em sessão própria (forkpty→login_tty faz setsid),
-            #    então a árvore opencode (sh → opencode → node → agentes) vive
-            #    em OUTRO grupo, fora do alcance do killpg — sem isso ficariam
-            #    órfãos.
             if proc is not None:
-                descendants = _collect_descendants(proc.pid)
-                try:
-                    os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
-                except (ProcessLookupError, PermissionError, OSError):
-                    # Fallback: grupo já não existe → mata só o líder.
-                    with suppress(OSError):
-                        proc.kill()
-                for child_pid in descendants:
-                    with suppress(OSError):
-                        os.kill(child_pid, signal.SIGKILL)
-                with suppress(subprocess.TimeoutExpired):
-                    proc.wait(timeout=5)
+                kill_process_tree(proc)
             return OpenCodeResult(
                 exit_code=124,
                 stdout=timed_out_stdout,
@@ -170,40 +152,6 @@ class OpenCodeRunner:
                 stderr=str(exc),
                 duration_seconds=duration,
             )
-
-
-def _collect_descendants(root_pid: int) -> list[int]:
-    """Coleta pids cuja cadeia de PPID parte de `root_pid` (via /proc).
-
-    Necessário porque o `script` spawna o filho em sessão própria
-    (forkpty→login_tty faz setsid no filho): a árvore opencode não fica no
-    grupo do `script`, então killpg sozinho não a alcança. A varredura pega a
-    árvore real ANTES de matar o `script` (depois de morto, os filhos são
-    reparentados para o init e o rastro por PPID se perde).
-    """
-    try:
-        entries = os.listdir("/proc")
-    except OSError:
-        return []
-    children: dict[int, list[int]] = {}
-    for entry in entries:
-        if not entry.isdigit():
-            continue
-        try:
-            with open(f"/proc/{entry}/stat", encoding="utf-8", errors="replace") as f:
-                rest = f.read().rsplit(")", 1)[1]
-            ppid = int(rest.split()[1])
-            children.setdefault(ppid, []).append(int(entry))
-        except (OSError, ValueError, IndexError):
-            continue
-    found: list[int] = []
-    stack = [root_pid]
-    while stack:
-        parent = stack.pop()
-        for child in children.get(parent, []):
-            found.append(child)
-            stack.append(child)
-    return found
 
 
 def detect_changed_files(project_root: str | Path, start_time: float) -> list[str]:

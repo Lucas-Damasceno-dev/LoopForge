@@ -6,6 +6,7 @@ from genome.core.renderers import render_json, render_markdown, render_summary
 from genome.core.scanner import GenomeScanner
 from genome.store.sqlite import GenomeStore
 
+
 def create_genome_app(repo_root: str = ".") -> FastAPI:
     app = FastAPI(title="Codebase Genome API", version="1.0.0")
 

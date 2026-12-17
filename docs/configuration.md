@@ -11,8 +11,8 @@ class TaskSchema(BaseModel):
     id: str
     title: str
     status: Literal["pending", "running", "validating", "failed", "done"] = "pending"
-    agent_id: str = "developer"      # Nó de entrada (fallback se persona não definida)
-    persona: str = ""                 # Persona do ontology (substitui agent_id quando definida)
+    agent_id: str = "developer"  # Nó de entrada (fallback se persona não definida)
+    persona: str = ""  # Persona do ontology (substitui agent_id quando definida)
     input_artifact_id: str = ""
     expected_schema: str = ""
     prompt: str = ""
@@ -20,11 +20,11 @@ class TaskSchema(BaseModel):
     max_retries: int = 3
     depends_on: list[str] = Field(default_factory=list)
     stack: str | None = Field(None, description="Stack tecnológica opcional (Tech Lead decide se omitido)")
-    routing_mode: str = "full"        # "full", "fast", "patch", "review-only", "explore"
-    task_type: str = "feature"        # "feature", "bugfix", "patch", "review", "explore", "fast", "simple"
-    complexity_level: str = "standard" # "mvp", "standard", "advanced"
+    routing_mode: str = "full"  # "full", "fast", "patch", "review-only", "explore"
+    task_type: str = "feature"  # "feature", "bugfix", "patch", "review", "explore", "fast", "simple"
+    complexity_level: str = "standard"  # "mvp", "standard", "advanced"
     incremental_slices: bool = False  # Entrega incremental por user story (v7 5.1)
-    model: str | None = None          # Override de modelo LLM por task
+    model: str | None = None  # Override de modelo LLM por task
 ```
 
 A propriedade `persona` faz fallback para `agent_id` via `__getitem__()`.
@@ -39,10 +39,12 @@ class LoopForgeConfig(BaseModel):
     project_name: str = "LoopForge Project"
     version: str = "6.0.0"
     ontology_path: str = "examples/the-foundry"  # Caminho para ontologia The Foundry
-    stack: TechStack = Field(default_factory=TechStack)  # TechStack(language, framework, testing_harness, package_manager)
-    llm_provider: str = "openrouter"        # nome do provedor (ex: openrouter, ollama)
-    llm_model: str = "oc/deepseek-v4-flash-free" # Modelo LLM default
-    budget_limit_usd: float = 10.0      # Limite legado; o CircuitBreaker usa budget.max_usd do .loopforge/ade.yaml
+    stack: TechStack = Field(
+        default_factory=TechStack
+    )  # TechStack(language, framework, testing_harness, package_manager)
+    llm_provider: str = "openrouter"  # nome do provedor (ex: openrouter, ollama)
+    llm_model: str = "oc/deepseek-v4-flash-free"  # Modelo LLM default
+    budget_limit_usd: float = 10.0  # Limite legado; o CircuitBreaker usa budget.max_usd do .loopforge/ade.yaml
     max_parallel_tasks: int = 2
     plan: PlanSchema = Field(default_factory=PlanSchema)  # PlanSchema(tasks[], graph{})
 ```

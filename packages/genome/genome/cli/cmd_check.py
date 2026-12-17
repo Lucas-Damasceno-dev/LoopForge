@@ -40,4 +40,6 @@ def check_cmd(file_path: str, repo: str):
 
     is_bus_risk = any(hrf.path == file_path for hrf in genome.architecture.bus_factor.high_risk_files)
     if is_bus_risk:
-        console.print("[bold yellow]⚠️ Módulo de Alto Risco (Bus Factor crítico):[/bold yellow] Muitas partes do repositório dependem deste arquivo.")
+        console.print(
+            "[bold yellow]⚠️ Módulo de Alto Risco (Bus Factor crítico):[/bold yellow] Muitas partes do repositório dependem deste arquivo."
+        )

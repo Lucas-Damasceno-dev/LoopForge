@@ -8,11 +8,10 @@ from app.schemas.service import ServiceCreate, ServiceRead, ServiceUpdate
 
 router = APIRouter()
 
+
 @router.get("/", response_model=list[ServiceRead])
 def list_services(
-    professional_id: int | None = None,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    professional_id: int | None = None, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     """
     List services, optionally filtered by professional_id.
@@ -22,11 +21,10 @@ def list_services(
         query = query.filter(Service.professional_id == professional_id)
     return query.all()
 
+
 @router.post("/", response_model=ServiceRead, status_code=status.HTTP_201_CREATED)
 def create_service(
-    service_data: ServiceCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    service_data: ServiceCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
 ):
     """
     Create a service. Only the professional (owner) or admin can create.
@@ -49,6 +47,7 @@ def create_service(
     db.refresh(service)
     return service
 
+
 @router.get("/{service_id}", response_model=ServiceRead)
 def get_service(service_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """
@@ -59,12 +58,13 @@ def get_service(service_id: int, db: Session = Depends(get_db), current_user: Us
         raise HTTPException(status_code=404, detail="Service not found")
     return service
 
+
 @router.put("/{service_id}", response_model=ServiceRead)
 def update_service(
     service_id: int,
     service_data: ServiceUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ):
     """
     Update a service. Only the owning professional or admin can update.
@@ -83,6 +83,7 @@ def update_service(
     db.commit()
     db.refresh(service)
     return service
+
 
 @router.delete("/{service_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_service(service_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):

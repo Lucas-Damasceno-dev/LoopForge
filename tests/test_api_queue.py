@@ -150,4 +150,3 @@ async def test_redis_queue_atomic_enqueue_script():
         keys=[_PENDING, _ACTIVE, _PARAMS.format(run_id=test_run_id)],
         args=[test_run_id, '{"mock_llm": true, "idea": "Atomic enqueue"}', 86400],
     )
-

@@ -26,6 +26,7 @@ app.include_router(notifications.router, prefix="/notifications", tags=["notific
 from fastapi.responses import HTMLResponse
 from fastapi import Request
 
+
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     return templates.TemplateResponse("index.html", {"request": request})

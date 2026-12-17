@@ -91,9 +91,7 @@ class PythonStackHandler(BaseStackHandler):
             return False
         for root, _, files in os.walk(tests_dir):
             for file_name in files:
-                if file_name.endswith(".py") and (
-                    file_name.startswith("test_") or file_name.endswith("_test.py")
-                ):
+                if file_name.endswith(".py") and (file_name.startswith("test_") or file_name.endswith("_test.py")):
                     return True
         return False
 
@@ -211,7 +209,9 @@ class JSStackHandler(BaseStackHandler):
     def detect_test_command(self, project_dir: str) -> str | None:
         pkg_path = os.path.join(project_dir, "package.json")
         if os.path.exists(pkg_path):
-            if os.path.exists(os.path.join(project_dir, "vitest.config.ts")) or os.path.exists(os.path.join(project_dir, "vitest.config.js")):
+            if os.path.exists(os.path.join(project_dir, "vitest.config.ts")) or os.path.exists(
+                os.path.join(project_dir, "vitest.config.js")
+            ):
                 return "npx vitest run"
             return "npm test"
         return None
@@ -222,6 +222,7 @@ class JSStackHandler(BaseStackHandler):
 
 class TechStackRegistry:
     """Registro global extensível para manipuladores de linguagem/stack."""
+
     _handlers: dict[str, BaseStackHandler] = {}
 
     @classmethod

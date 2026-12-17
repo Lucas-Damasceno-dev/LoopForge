@@ -352,6 +352,7 @@ async def test_get_run_files_and_export_zip(tmp_path):
             assert len(r_export.content) > 0
         finally:
             import shutil
+
             shutil.rmtree(run_dir, ignore_errors=True)
 
 
@@ -389,11 +390,12 @@ async def test_artifacts_symlink_traversal_guard(tmp_path):
             assert r_export.status_code == 200
             import zipfile
             import io
+
             with zipfile.ZipFile(io.BytesIO(r_export.content), "r") as zf:
                 names = zf.namelist()
                 assert "legit.txt" in names
                 assert "leaked_secret.txt" not in names
         finally:
             import shutil
-            shutil.rmtree(run_dir, ignore_errors=True)
 
+            shutil.rmtree(run_dir, ignore_errors=True)

@@ -1,4 +1,5 @@
 """Suíte de testes para a lógica desacoplada do Wizard interativo da CLI."""
+
 from lf.cli.commands.run import _build_wizard_task_schema
 
 

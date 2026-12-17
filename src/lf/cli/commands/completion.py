@@ -1,4 +1,5 @@
 """Comando para gerar instruções e scripts de autocompletar da CLI LoopForge (bash/zsh/fish)."""
+
 import click
 from rich.console import Console
 

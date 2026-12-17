@@ -1,4 +1,5 @@
 """Seed inicial do banco de dados."""
+
 from __future__ import annotations
 
 from sqlalchemy.orm import Session

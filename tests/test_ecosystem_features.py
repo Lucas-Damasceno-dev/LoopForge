@@ -52,7 +52,6 @@ def test_benchmark_suite(tmp_path):
     saved_path = suite.record_run(bench)
     assert "run_run-101.json" in saved_path
 
-
     summary = suite.get_summary()
     assert summary["total_runs"] == 1
     assert "python" in summary["by_stack"]

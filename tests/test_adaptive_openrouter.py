@@ -63,4 +63,3 @@ def test_openrouter_api_real_ling_flash():
         assert "SUCCESS" in res_text.upper()
     except Exception as e:
         pytest.skip(f"OpenRouter API indisponível ou com limite excedido: {e}")
-

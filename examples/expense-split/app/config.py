@@ -1,5 +1,7 @@
 """Configurações da aplicação carregadas de variáveis de ambiente."""
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
     """Configurações tipadas da aplicação.
@@ -27,5 +29,6 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
 
 settings = Settings()

@@ -1,4 +1,5 @@
 """Serviço central de agendamento e cancelamento."""
+
 from __future__ import annotations
 
 from datetime import datetime, timedelta
@@ -136,8 +137,7 @@ def cancel_appointment(db: Session, *, appointment_id: int, user: User, cancel_r
         Notification(
             user_id=appointment.professional_id,
             message=(
-                f"Agendamento cancelado por {'admin' if user.role == 'admin' else 'cliente'}. "
-                f"Motivo: {cancel_reason}"
+                f"Agendamento cancelado por {'admin' if user.role == 'admin' else 'cliente'}. Motivo: {cancel_reason}"
             ),
             read=False,
         )

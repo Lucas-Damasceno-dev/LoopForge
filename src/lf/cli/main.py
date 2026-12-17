@@ -1,4 +1,5 @@
 """LoopForge CLI Interface — Centraliza os comandos essenciais do ecossistema."""
+
 import click
 from dotenv import load_dotenv
 

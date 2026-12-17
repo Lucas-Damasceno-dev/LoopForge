@@ -85,6 +85,4 @@ async def test_resume_api_finds_persisted_thread():
                 break
             waited += 0.2
         assert data.get("status") != "failed", f"resume falhou: {data}"
-        assert data.get("logs") and "retomada" in data["logs"], (
-            f"resume não concluiu via thread persistida: {data}"
-        )
+        assert data.get("logs") and "retomada" in data["logs"], f"resume não concluiu via thread persistida: {data}"

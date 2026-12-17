@@ -3,6 +3,7 @@
 Exercita o grafo completo: build → invoke → verifica transições de estado.
 Usa mock_llm=True para evitar dependência de LLM/subprocesso.
 """
+
 import pytest
 
 from lf.pipeline.graph import build_graph
@@ -79,8 +80,9 @@ def test_pipeline_e2e_full_flow(initial_state: GraphState):
     assert "status" in result["devops_manifest"]
 
     # Pipeline finalizou (next_agent == FINISH ou __end__)
-    assert result.get("next_agent") in ("FINISH", "__end__"), \
+    assert result.get("next_agent") in ("FINISH", "__end__"), (
         f"Pipeline should finish, got next_agent={result.get('next_agent')}"
+    )
 
     # Sem erros
     assert result.get("error") is None, f"Pipeline should not have errors: {result.get('error')}"
@@ -102,7 +104,6 @@ def test_pipeline_e2e_router_sequence(initial_state: GraphState):
     assert result.get("test_report"), "QA should have run"
     assert result.get("security_review"), "AppSec should have run"
     assert result.get("devops_manifest"), "DevOps should have run"
-
 
 
 def test_pipeline_e2e_no_crash_on_missing_fields():
@@ -174,6 +175,7 @@ def test_opencode_package_imports():
 
     # OpenCodeRunner (mock mode)
     import os
+
     os.environ["OPENCODE_MOCK"] = "1"
     runner = OpenCodeRunner(timeout_seconds=30)
     res = runner.run("test prompt")

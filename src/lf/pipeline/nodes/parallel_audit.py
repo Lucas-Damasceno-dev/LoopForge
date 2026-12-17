@@ -14,13 +14,15 @@ from .appsec import appsec
 from .devops import devops
 from .lessons import generate_lessons_md
 
+DEFAULT_AUDIT_TIMEOUT = 180
+
 
 def parallel_audit(state: GraphState) -> dict:
     """Executa AppSec e DevOps simultaneamente em paralelo e gera o lessons.md."""
     print("--- EXECUTANDO EM PARALELO: AppSec + DevOps Audit ---")
 
-    # Timeout configurável via LF_AUDIT_TIMEOUT (segundos). Vazio/0/negativo = sem timeout.
-    timeout_seconds: int | None = None
+    # Timeout configurável via LF_AUDIT_TIMEOUT (segundos). Fallback padrão: 180s.
+    timeout_seconds: int = DEFAULT_AUDIT_TIMEOUT
     raw_timeout = os.environ.get("LF_AUDIT_TIMEOUT")
     if raw_timeout:
         try:
@@ -33,7 +35,8 @@ def parallel_audit(state: GraphState) -> dict:
     res_devops: dict = {}
     worker_errors: list[str] = []
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+    executor = concurrent.futures.ThreadPoolExecutor(max_workers=2)
+    try:
         future_appsec = executor.submit(appsec, state)
         future_devops = executor.submit(devops, state)
         future_to_worker = {
@@ -43,10 +46,7 @@ def parallel_audit(state: GraphState) -> dict:
 
         try:
             futures = [future_appsec, future_devops]
-            if timeout_seconds is not None:
-                completed = concurrent.futures.as_completed(futures, timeout=timeout_seconds)
-            else:
-                completed = concurrent.futures.as_completed(futures)
+            completed = concurrent.futures.as_completed(futures, timeout=timeout_seconds)
             for future in completed:
                 worker = future_to_worker[future]
                 try:
@@ -72,6 +72,10 @@ def parallel_audit(state: GraphState) -> dict:
                         res_appsec = {"error": f"appsec timeout após {timeout_seconds}s"}
                     else:
                         res_devops = {"error": f"devops timeout após {timeout_seconds}s"}
+    finally:
+        # wait=False evita que o shutdown do executor bloqueie a thread principal
+        # cancel_futures=True remove tarefas pendentes da fila do pool
+        executor.shutdown(wait=False, cancel_futures=True)
 
     sec_review = res_appsec.get("security_review") or res_appsec.get("security_report", {})
     sec_report = res_appsec.get("security_report") or sec_review

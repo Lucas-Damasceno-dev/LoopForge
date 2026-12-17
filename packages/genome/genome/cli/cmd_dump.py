@@ -7,7 +7,9 @@ from genome.store.sqlite import GenomeStore
 
 
 @click.command(name="dump")
-@click.option("--format", "-f", default="markdown", type=click.Choice(["markdown", "summary", "json"]), help="Formato de saída.")
+@click.option(
+    "--format", "-f", default="markdown", type=click.Choice(["markdown", "summary", "json"]), help="Formato de saída."
+)
 @click.option("--path", default=".", help="Caminho do repositório.")
 def dump_cmd(format: str, path: str):
     """Exibe o genoma do repositório no formato especificado (otimizado para LLMs)."""

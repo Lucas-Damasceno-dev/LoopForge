@@ -68,7 +68,9 @@ async def test_v1_routers_200_com_key(monkeypatch):
         assert (await ac.get("/api/v1/mcp/servers", headers=headers)).status_code == 200
         assert (await ac.get("/api/v1/providers/ollama/models", headers=headers)).status_code == 200
         assert (await ac.get("/api/v1/config", headers=headers)).status_code == 200
-        assert (await ac.patch("/api/v1/config", json={"hitl": {"timeout_seconds": 60}}, headers=headers)).status_code == 200
+        assert (
+            await ac.patch("/api/v1/config", json={"hitl": {"timeout_seconds": 60}}, headers=headers)
+        ).status_code == 200
 
 
 @pytest.mark.asyncio

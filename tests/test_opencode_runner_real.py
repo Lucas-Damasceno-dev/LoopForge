@@ -1,4 +1,5 @@
 """Testes de execução real do OpenCodeRunner e TestHarnessRunner."""
+
 from lf.config.registry import TechStackRegistry
 from lf.runner.opencode.runner import OpenCodeRunner
 

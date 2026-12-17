@@ -1,4 +1,5 @@
 """Suíte de testes para validar Benchmark ELO, GitHub Action, Otimizações LLM, Dashboard WS, CLI e Auditoria Paralela."""
+
 from pathlib import Path
 
 from click.testing import CliRunner

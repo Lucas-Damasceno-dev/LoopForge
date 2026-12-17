@@ -16,7 +16,9 @@ console = Console()
 @click.option("--repo", default=".", help="Caminho do repositório.")
 def watch_cmd(notify_webhook: str, interval: int, repo: str):
     """Monitora o repositório em modo watch e notifica sobre quebras de contrato em tempo real."""
-    console.print(f"[bold blue]👀 Iniciando modo Watch do Agentic Registry em:[/bold blue] [cyan]{repo}[/cyan] (intervalo: {interval}s)")
+    console.print(
+        f"[bold blue]👀 Iniciando modo Watch do Agentic Registry em:[/bold blue] [cyan]{repo}[/cyan] (intervalo: {interval}s)"
+    )
     stdout_notifier = StdoutNotifier()
     slack_notifier = SlackNotifier(notify_webhook) if notify_webhook else None
     checker = RegistryChecker(repo)

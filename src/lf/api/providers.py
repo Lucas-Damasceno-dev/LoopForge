@@ -1,4 +1,5 @@
 """Endpoints de provedores LLM (auto-descoberta)."""
+
 from fastapi import APIRouter, Depends, HTTPException
 
 from lf.api.auth import verify_authentication

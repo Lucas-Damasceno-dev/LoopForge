@@ -1,8 +1,10 @@
 """Serviço de notificações e convites."""
+
 from datetime import datetime
 
 from app.config import settings
 from app.core.exceptions import ValidationError
+
 
 class NotificationService:
     """Responsável por enviar notificações e convites."""

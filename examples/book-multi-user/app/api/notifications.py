@@ -1,4 +1,5 @@
 """Rotas de notificações."""
+
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -18,12 +19,7 @@ def list_notifications(
     db: Session = Depends(get_db),
 ) -> list[Notification]:
     """Lista notificações do usuário autenticado."""
-    return (
-        db.query(Notification)
-        .filter(Notification.user_id == user.id)
-        .order_by(Notification.created_at.desc())
-        .all()
-    )
+    return db.query(Notification).filter(Notification.user_id == user.id).order_by(Notification.created_at.desc()).all()
 
 
 @router.get("/unread-count")
@@ -32,11 +28,7 @@ def unread_count(
     db: Session = Depends(get_db),
 ) -> dict[str, int]:
     """Retorna a quantidade de notificações não lidas do usuário."""
-    count = (
-        db.query(Notification)
-        .filter(Notification.user_id == user.id, Notification.read.is_(False))
-        .count()
-    )
+    count = db.query(Notification).filter(Notification.user_id == user.id, Notification.read.is_(False)).count()
     return {"count": count}
 
 

@@ -11,6 +11,7 @@ from app.models.orm import ExpenseORM, ExpenseSplitORM, GroupORM, ParticipantORM
 
 from app.repositories.base import ExpenseRepository, GroupRepository
 
+
 class SQLAlchemyGroupRepository(GroupRepository):
     """Repositório de grupos usando SQLAlchemy."""
 
@@ -85,6 +86,7 @@ class SQLAlchemyGroupRepository(GroupRepository):
         self.session.commit()
         return participant
 
+
 class SQLAlchemyExpenseRepository(ExpenseRepository):
     """Repositório de despesas usando SQLAlchemy."""
 
@@ -117,11 +119,7 @@ class SQLAlchemyExpenseRepository(ExpenseRepository):
 
     def list_by_group(self, group_id) -> list[Expense]:
         """Lista as despesas de um grupo."""
-        statement = (
-            select(ExpenseORM)
-            .where(ExpenseORM.group_id == group_id)
-            .options(selectinload(ExpenseORM.splits))
-        )
+        statement = select(ExpenseORM).where(ExpenseORM.group_id == group_id).options(selectinload(ExpenseORM.splits))
         expenses_orm = self.session.scalars(statement).all()
         return [
             Expense(

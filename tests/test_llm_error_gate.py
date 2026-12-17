@@ -240,5 +240,3 @@ def test_gate_tech_spec_markdown_with_error_and_rate_limit_passes():
     # Não deve levantar exceção
     _raise_if_llm_error_marker(spec_payload)
     _raise_if_llm_error_marker(spec_payload, OpenCodeResult(exit_code=0, stdout=spec_payload, stderr=""))
-
-

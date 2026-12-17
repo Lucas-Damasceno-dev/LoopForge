@@ -6,10 +6,10 @@ from dataclasses import dataclass, field
 def strip_ansi(text: str) -> str:
     """Remove ANSI escape sequences e linhas de cabeçalho do stdout."""
     # Remove ANSI escape codes
-    ansi_re = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
-    text = ansi_re.sub('', text)
+    ansi_re = re.compile(r"\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
+    text = ansi_re.sub("", text)
     # Remove linhas de cabeçalho OpenCode (ex: "> orchestrator · model")
-    text = re.sub(r'^>.*$', '', text, flags=re.MULTILINE)
+    text = re.sub(r"^>.*$", "", text, flags=re.MULTILINE)
     return text.strip()
 
 

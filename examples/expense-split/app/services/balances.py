@@ -1,4 +1,5 @@
 """Cálculo e validação de saldos individuais e do grupo."""
+
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
 
@@ -6,9 +7,11 @@ from app.core.exceptions import BalanceMismatchError, ExpenseValidationError
 from app.services.expense import calculate_equal_split
 from app.utils import first_not_none, round_money, sum_money
 
+
 def _as_decimal(value) -> Decimal:
     """Converte um valor para Decimal."""
     return Decimal(str(value))
+
 
 def _expense_total(expense) -> Decimal:
     """Extrai o valor total de uma despesa."""
@@ -32,6 +35,7 @@ def _expense_total(expense) -> Decimal:
 
     return _as_decimal(value)
 
+
 def _expense_payer(expense) -> str:
     """Extrai o pagador de uma despesa."""
     if isinstance(expense, Mapping):
@@ -51,6 +55,7 @@ def _expense_payer(expense) -> str:
         raise ExpenseValidationError("Expense payer is missing")
 
     return str(value)
+
 
 def _expense_splits(expense) -> dict[str, Decimal]:
     """Extrai a divisão de uma despesa."""
@@ -103,15 +108,14 @@ def _expense_splits(expense) -> dict[str, Decimal]:
                 )
 
             if participant is None or amount is None:
-                raise ExpenseValidationError(
-                    "Expense split entries must have participant and amount"
-                )
+                raise ExpenseValidationError("Expense split entries must have participant and amount")
 
             result[str(participant)] = _as_decimal(amount)
 
         return result
 
     raise ExpenseValidationError("Expense splits have invalid format")
+
 
 def calculate_balances(expenses) -> dict[str, Decimal]:
     """Calcula o saldo líquido de cada participante.
@@ -132,11 +136,10 @@ def calculate_balances(expenses) -> dict[str, Decimal]:
         balances[payer] = round_money(balances.get(payer, Decimal("0.00")) + total)
 
         for participant, share in splits.items():
-            balances[participant] = round_money(
-                balances.get(participant, Decimal("0.00")) - share
-            )
+            balances[participant] = round_money(balances.get(participant, Decimal("0.00")) - share)
 
     return balances
+
 
 def validate_balances(balances) -> bool:
     """Valida a consistência dos saldos.
@@ -164,11 +167,10 @@ def validate_balances(balances) -> bool:
     debits = sum_money(-value for value in normalized.values() if value < 0)
 
     if abs(credits - debits) > Decimal("0.01"):
-        raise BalanceMismatchError(
-            f"Credits {credits} do not match debits {debits}"
-        )
+        raise BalanceMismatchError(f"Credits {credits} do not match debits {debits}")
 
     return True
+
 
 class BalanceService:
     """Serviço de cálculo e validação de saldos."""

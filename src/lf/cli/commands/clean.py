@@ -35,10 +35,20 @@ def _dir_size(path: Path) -> int:
 
 
 @click.command(name="clean")
-@click.option("--all", "clean_all", is_flag=True, default=False, help="Remover todos os workspaces temporários sem filtro de tempo")
-@click.option("--older-than-hours", type=float, default=24.0, help="Remover diretórios mais antigos que N horas (padrão: 24h)")
+@click.option(
+    "--all",
+    "clean_all",
+    is_flag=True,
+    default=False,
+    help="Remover todos os workspaces temporários sem filtro de tempo",
+)
+@click.option(
+    "--older-than-hours", type=float, default=24.0, help="Remover diretórios mais antigos que N horas (padrão: 24h)"
+)
 @click.option("--worktrees", is_flag=True, default=False, help="Limpar worktrees órfãs em .slim/worktrees/")
-@click.option("--dry-run", is_flag=True, default=False, help="Apenas simular a limpeza e reportar espaço a ser liberado")
+@click.option(
+    "--dry-run", is_flag=True, default=False, help="Apenas simular a limpeza e reportar espaço a ser liberado"
+)
 def clean_cmd(clean_all: bool, older_than_hours: float, worktrees: bool, dry_run: bool):
     """Limpa diretórios temporários de execuções (/tmp/loopforge) e worktrees órfãs."""
     workdir_base = Path(get_workdir_base()).resolve()
@@ -60,7 +70,9 @@ def clean_cmd(clean_all: bool, older_than_hours: float, worktrees: bool, dry_run
                     freed_bytes += size
                     removed_count += 1
                     if dry_run:
-                        console.print(f"[dim][SIMULAÇÃO][/dim] Seria removido: [yellow]{item.name}[/yellow] ({_format_size(size)})")
+                        console.print(
+                            f"[dim][SIMULAÇÃO][/dim] Seria removido: [yellow]{item.name}[/yellow] ({_format_size(size)})"
+                        )
                     else:
                         shutil.rmtree(item, ignore_errors=True)
                         console.print(f"  [red]✗[/red] Removido: [white]{item.name}[/white] ({_format_size(size)})")
@@ -78,10 +90,14 @@ def clean_cmd(clean_all: bool, older_than_hours: float, worktrees: bool, dry_run
                         freed_bytes += size
                         removed_count += 1
                         if dry_run:
-                            console.print(f"[dim][SIMULAÇÃO][/dim] Worktree: [yellow]{wt.name}[/yellow] ({_format_size(size)})")
+                            console.print(
+                                f"[dim][SIMULAÇÃO][/dim] Worktree: [yellow]{wt.name}[/yellow] ({_format_size(size)})"
+                            )
                         else:
                             sandbox.cleanup_worktree(wt.name)
-                            console.print(f"  [red]✗[/red] Worktree removida: [white]{wt.name}[/white] ({_format_size(size)})")
+                            console.print(
+                                f"  [red]✗[/red] Worktree removida: [white]{wt.name}[/white] ({_format_size(size)})"
+                            )
         except Exception as exc:
             console.print(f"[yellow]Aviso: falha ao limpar worktrees: {exc}[/yellow]")
 
